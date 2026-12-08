@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function BookPage() {
   return (
     <>
-      <PageHero eyebrow="Book the house" title="Your butt," accent="on the calendar." overlap>
+      <PageHero title="Your butt," accent="on the calendar." overlap>
         <p>
           Pick a package, give us a date, and tell us what you&rsquo;re dreaming up. We&rsquo;ll
           confirm availability and pricing personally.
@@ -26,7 +26,6 @@ export default function BookPage() {
         <div className={`${styles.container} ${styles.formLayout}`}>
           <div className={styles.formMain}>
             <FormCard
-              eyebrow="Booking request"
               title="Reserve your"
               accent="Butt-Venture."
               intro="Four short steps. Nothing is charged until we've confirmed your date and rate."

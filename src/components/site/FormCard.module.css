@@ -40,14 +40,6 @@
   text-align: center;
 }
 
-.eyebrow {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--mustard);
-}
-
 .title {
   max-width: 20ch;
   font-family: var(--font-serif);

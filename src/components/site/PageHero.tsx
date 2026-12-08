@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import styles from "./PageHero.module.css";
 
 type Props = {
-  eyebrow: string;
   title: ReactNode;
   accent?: ReactNode;
   children?: ReactNode;
@@ -12,11 +11,10 @@ type Props = {
 };
 
 // Dark title band at the top of inner pages; the fixed header sits over it.
-export function PageHero({ eyebrow, title, accent, children, tone = "teak", overlap }: Props) {
+export function PageHero({ title, accent, children, tone = "teak", overlap }: Props) {
   return (
     <section className={styles.hero} data-tone={tone} data-overlap={overlap || undefined}>
       <div className={styles.inner}>
-        <p className={styles.eyebrow}>{eyebrow}</p>
         <h1 className={styles.title}>
           {title}
           {accent && <span className={styles.accent}>{accent}</span>}

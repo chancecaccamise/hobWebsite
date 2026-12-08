@@ -32,7 +32,7 @@ const spaces: { name: string; note: string; tone: PhotoTone }[] = [
 export default function PackagesPage() {
   return (
     <>
-      <PageHero eyebrow="Packages" title="Choose your" accent="Butt-Venture.">
+      <PageHero title="Choose your" accent="Butt-Venture.">
         <p>
           Start with the Main Cheek, show a little more, or give us your all. Pricing is on its
           way; send a request now and we&rsquo;ll confirm your date and rate personally.
@@ -47,7 +47,7 @@ export default function PackagesPage() {
 
       <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="spaces-heading">
         <div className={styles.container}>
-          <SectionHeading id="spaces-heading" eyebrow="The spaces" accent="tell the whole story.">
+          <SectionHeading id="spaces-heading" accent="tell the whole story.">
             Change looks, change moods,
           </SectionHeading>
           <ul className={styles.spaces}>

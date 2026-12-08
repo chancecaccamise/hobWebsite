@@ -18,12 +18,11 @@ export default function MagazinePage() {
   return (
     <>
       <PageHero
-        eyebrow="Coming soon…"
         title="Butts Magazine"
         accent="A Repository for Extraneous History"
         tone="navy"
       >
-        <p>What&rsquo;s a Brain Brothel? We&rsquo;re figuring it out too &ndash; and you can follow along.</p>
+        <p>Coming soon&hellip; What&rsquo;s a Brain Brothel? We&rsquo;re figuring it out too &ndash; and you can follow along.</p>
       </PageHero>
 
       <section className={styles.section}>
@@ -62,7 +61,7 @@ export default function MagazinePage() {
 
       <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="tours-heading">
         <div className={`${styles.container} ${styles.narrow}`}>
-          <SectionHeading id="tours-heading" eyebrow="History tours" accent="about our history tours.">
+          <SectionHeading id="tours-heading" accent="about our history tours.">
             Be the first to know
           </SectionHeading>
           <div style={{ marginTop: "2.5rem" }}>

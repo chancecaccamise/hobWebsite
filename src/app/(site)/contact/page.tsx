@@ -33,7 +33,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <PageHero eyebrow="Tell us your idea" title="Photographer with" accent="a wild idea?" tone="oxblood" overlap>
+      <PageHero title="Photographer with" accent="a wild idea?" tone="oxblood" overlap>
         <p>
           Our live-in models have flexible schedules and morals. Brands, boudoir clients and the
           merely curious are welcome too.
@@ -44,7 +44,6 @@ export default function ContactPage() {
         <div className={`${styles.container} ${styles.formLayout}`}>
           <div className={styles.formMain}>
             <FormCard
-              eyebrow="Correspondence"
               title="Pull up a chair,"
               accent="tell us everything."
               intro="Concepts, collaborations, brand shoots or a question about the house. The stranger the idea, the better."

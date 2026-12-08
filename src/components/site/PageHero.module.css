@@ -48,14 +48,6 @@
   padding-bottom: clamp(8rem, 14vw, 12rem);
 }
 
-.eyebrow {
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--mustard-soft);
-}
-
 .title {
   display: flex;
   flex-direction: column;
