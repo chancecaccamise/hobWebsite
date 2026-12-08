@@ -1,8 +1,14 @@
 "use server";
 
-import { findPackage } from "@/config/packages";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { payOnline } from "@/config/booking";
+import { bookingPriceCents, findPackage } from "@/config/packages";
+import { checkStart } from "@/lib/booking-time";
+import { createCheckout, requestBooking } from "@/lib/bookings";
 import { addContactSubmission } from "@/lib/contact";
 import { sendContactToFormspree } from "@/lib/formspree";
+import { stripeConfigured } from "@/lib/stripe";
 import { addSubscriber } from "@/lib/subscribers";
 
 export type SubscribeState = {
@@ -124,18 +130,21 @@ export async function submitContact(
 }
 
 // ---------------------------------------------------------------------------
-// Booking requests (website /book page)
+// Bookings (website /book page)
 //
-// Until Stripe and the bookings dashboard are built, a request is delivered
-// like a contact message: saved to the admin inbox and emailed via Formspree,
-// with the package in the subject and inquiryType "booking".
+// The customer picks a package and an open time. This action checks
+// everything again on the server, then, depending on bookingConfig.mode:
+// - "request": saves a request that holds the time until an admin approves
+//   or declines it; contracts and invoicing are handled personally, or
+// - "payOnline": holds the slot and sends the customer to Stripe Checkout;
+//   the booking is confirmed once Stripe reports the payment.
+// See src/lib/bookings.ts.
 // ---------------------------------------------------------------------------
 
 export type BookingFields = {
   package: string;
+  startsAt: string;
   shootType: string;
-  date: string;
-  altDate: string;
   groupSize: string;
   name: string;
   email: string;
@@ -143,88 +152,134 @@ export type BookingFields = {
   notes: string;
 };
 
-export type BookingState = {
-  status: "idle" | "success" | "error";
-  message: string;
-  fields?: BookingFields;
+export type BookedSummary = {
+  packageName: string;
+  startsAt: string;
+  endsAt: string;
+  email: string;
+  amountCents: number | null;
 };
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+export type BookingState = {
+  status: "idle" | "error" | "success";
+  message: string;
+  fields?: BookingFields;
+  /** The field the error is about, so the form can return to that step. */
+  field?: keyof BookingFields;
+  /** Set when the chosen time was taken, so the calendar reloads. */
+  slotTaken?: boolean;
+  /** The request made, in request mode. */
+  booked?: BookedSummary;
+};
 
-export async function requestBooking(
+export async function submitBooking(
   _prev: BookingState,
   formData: FormData,
 ): Promise<BookingState> {
-  const success: BookingState = {
-    status: "success",
-    message:
-      "Your request is in. We'll check the calendar and get back to you personally to confirm the date and rate.",
-  };
-  if (formData.get("company")) return success;
-
   const field = (name: string) => String(formData.get(name) ?? "").trim();
   const fields: BookingFields = {
     package: field("package"),
+    startsAt: field("startsAt"),
     shootType: field("shootType"),
-    date: field("date"),
-    altDate: field("altDate"),
     groupSize: field("groupSize"),
     name: field("name"),
     email: field("email").toLowerCase(),
     phone: field("phone"),
     notes: field("notes"),
   };
-  const fail = (message: string): BookingState => ({ status: "error", message, fields });
+  const fail = (message: string, field?: keyof BookingFields, slotTaken = false): BookingState => ({
+    status: "error",
+    message,
+    fields,
+    field,
+    slotTaken,
+  });
+
+  // Honeypot: bots fill the hidden field; people never see it.
+  if (formData.get("company")) return fail("Something went wrong. Please try again.");
 
   const chosen = findPackage(fields.package);
-  if (!chosen) return fail("Please choose a package.");
-  if (fields.shootType.length > 100) return fail("Please choose a shoot type.");
-  if (!DATE_PATTERN.test(fields.date)) return fail("Please pick a preferred date.");
-  if (fields.altDate && !DATE_PATTERN.test(fields.altDate)) {
-    return fail("Please pick a valid backup date, or leave it blank.");
+  if (!chosen) return fail("Please choose a package.", "package");
+  const amountCents = bookingPriceCents(chosen);
+  if (payOnline && !amountCents) {
+    return fail(
+      `${chosen.name} can't be booked online yet. Pick another package, or tell us your idea and we'll set it up.`,
+      "package",
+    );
   }
-  if (fields.groupSize.length > 50) return fail("Please shorten the group size.");
-  if (!fields.name) return fail("Please tell us your name.");
-  if (fields.name.length > 200) return fail("Please shorten your name.");
+
+  const startsAt = new Date(fields.startsAt);
+  const endsAt = checkStart(startsAt);
+  if (!endsAt) return fail("Please pick a time from the calendar.", "startsAt");
+
+  if (fields.shootType.length > 100) return fail("Please choose a shoot type.", "shootType");
+  if (fields.groupSize.length > 50) return fail("Please shorten the group size.", "groupSize");
+  if (!fields.name) return fail("Please tell us your name.", "name");
+  if (fields.name.length > 200) return fail("Please shorten your name.", "name");
   if (!EMAIL_PATTERN.test(fields.email) || fields.email.length > 254) {
-    return fail("Please enter a valid email address.");
+    return fail("Please enter a valid email address.", "email");
   }
   if (fields.phone && !PHONE_PATTERN.test(fields.phone)) {
-    return fail("Please enter a valid phone number, or leave it blank.");
+    return fail("Please enter a valid phone number, or leave it blank.", "phone");
   }
-  if (fields.notes.length > 5000) return fail("Please keep your notes under 5,000 characters.");
+  if (fields.notes.length > 5000) {
+    return fail("Please keep your notes under 5,000 characters.", "notes");
+  }
 
-  const message = [
-    `Package: ${chosen.name} (${chosen.title})`,
-    `Shoot type: ${fields.shootType || "Not specified"}`,
-    `Preferred date: ${fields.date}`,
-    `Backup date: ${fields.altDate || "None"}`,
-    `Group size: ${fields.groupSize || "Not specified"}`,
-    "",
-    fields.notes || "(No notes)",
-  ].join("\n");
-
-  const submission = {
+  const booking = {
+    packageSlug: chosen.slug,
+    packageName: chosen.name,
+    startsAt,
+    endsAt,
     name: fields.name,
     email: fields.email,
     phone: fields.phone || null,
-    subject: `Booking request: ${chosen.name}, ${fields.date}`,
-    message,
-    inquiryType: "booking",
+    shootType: fields.shootType || null,
+    groupSize: fields.groupSize || null,
+    notes: fields.notes || null,
+    amountCents,
   };
+  const taken = () => fail("Someone just booked that time. Please pick another one.", "startsAt", true);
 
-  const [saved, emailed] = await Promise.allSettled([
-    addContactSubmission(submission),
-    sendContactToFormspree(submission),
-  ]);
-  if (saved.status === "rejected") {
-    console.error("Failed to save booking request", saved.reason);
+  if (!payOnline) {
+    try {
+      const booked = await requestBooking(booking);
+      if (!booked) return taken();
+      return {
+        status: "success",
+        message: "",
+        booked: {
+          packageName: booked.packageName,
+          startsAt: booked.startsAt,
+          endsAt: booked.endsAt,
+          email: booked.email,
+          amountCents: booked.amountCents,
+        },
+      };
+    } catch (err) {
+      console.error("Failed to save booking request", err);
+      return fail("We couldn't send your request just now. Please try again in a moment.");
+    }
   }
-  if (emailed.status === "rejected") {
-    console.error("Failed to send booking request to Formspree", emailed.reason);
+
+  if (!stripeConfigured() || !amountCents) {
+    console.error("Booking checkout is not configured: set STRIPE_SECRET_KEY and SUPABASE_SECRET_KEY.");
+    return fail("Online booking isn't switched on yet. Please try again soon, or tell us your idea.");
   }
-  if (saved.status === "rejected" && emailed.status === "rejected") {
-    return fail("Something went wrong. Please try again.");
+
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const proto = requestHeaders.get("x-forwarded-proto") ?? "https";
+  const origin = requestHeaders.get("origin") ?? `${proto}://${host}`;
+
+  let checkoutUrl: string | null;
+  try {
+    checkoutUrl = await createCheckout({ ...booking, amountCents }, origin);
+  } catch (err) {
+    console.error("Failed to start booking checkout", err);
+    return fail("We couldn't open checkout. Please try again in a moment.");
   }
-  return success;
+
+  if (!checkoutUrl) return taken();
+  redirect(checkoutUrl);
 }

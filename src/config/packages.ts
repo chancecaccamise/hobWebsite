@@ -1,12 +1,15 @@
-// "Choose Your Butt-Venture" packages. Fill in prices and hours as they're
-// set; a null value shows "Pricing soon" on the site. Slugs are used in booking
-// links (/book?package=main-cheek) and will map to Stripe prices later, so
-// keep them stable once the site is live.
+import { bookingConfig } from "./booking";
+
+// "Choose Your Butt-Venture" packages. Prices are whole US dollars for one
+// booking block (bookingConfig.blockHours). A null price shows "Pricing soon"
+// on the site, and that package can't be booked online until it has one.
+// Slugs are used in booking links (/book?package=main-cheek) and stored on
+// each booking, so keep them stable once the site is live.
 
 export type Rate = {
   label?: string;
-  price: string | null; // e.g. "$450"
-  hours?: string | null; // e.g. "3"
+  /** Whole dollars, e.g. 450. */
+  price: number | null;
 };
 
 export type ShootPackage = {
@@ -31,7 +34,7 @@ export const packages: ShootPackage[] = [
     description:
       "One room, one legendary bed. The only opium bed in the US available to shoot on.",
     includes: ["Exclusive use of the Opium Bedroom"],
-    rates: [{ price: null, hours: null }],
+    rates: [{ price: null }],
     cta: "Book The Main Cheek",
     kind: "package",
   },
@@ -43,7 +46,7 @@ export const packages: ShootPackage[] = [
     description:
       "Everything in The Main Cheek, plus a second bedroom for a whole new mood.",
     includes: ["Opium Bedroom + your choice of one more bedroom"],
-    rates: [{ price: null, hours: null }],
+    rates: [{ price: null }],
     cta: "Book The Double Cheek",
     kind: "package",
   },
@@ -56,7 +59,7 @@ export const packages: ShootPackage[] = [
     description:
       "Every bedroom plus the Shipwrecked Tiki Bar + Garden. Change looks, change moods, tell the whole story.",
     includes: ["All 3 bedrooms + the Tiki Bar & Garden"],
-    rates: [{ price: null, hours: null }],
+    rates: [{ price: null }],
     cta: "Book The Whole Cheek",
     kind: "package",
   },
@@ -82,7 +85,7 @@ export const packages: ShootPackage[] = [
     description:
       "While we finish the house, book a shoot in our work-in-progress at a promotional price.",
     includes: ["Limited availability while renovations continue"],
-    rates: [{ price: null, hours: null }],
+    rates: [{ price: null }],
     cta: "Book the Renovation Shoot",
     kind: "limited",
   },
@@ -92,8 +95,31 @@ export function findPackage(slug: string | null | undefined) {
   return packages.find((p) => p.slug === slug);
 }
 
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+/** e.g. "$450", or "$450.50" for amounts with cents. */
+export function formatPrice(amount: number) {
+  return Number.isInteger(amount)
+    ? dollars.format(amount)
+    : amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+
 export function formatRate(rate: Rate) {
-  const price = rate.price ?? "Pricing soon";
-  const hours = rate.hours ? ` · ${rate.hours} hrs` : "";
-  return rate.label ? `${rate.label}: ${price}${hours}` : `${price}${hours}`;
+  const price =
+    rate.price === null ? "Pricing soon" : `${formatPrice(rate.price)} · ${bookingConfig.blockHours} hrs`;
+  return rate.label ? `${rate.label}: ${price}` : price;
+}
+
+/**
+ * What one online booking of this package costs, in cents, or null if it can't
+ * be booked online yet. The Garden Variety's standalone rate applies; its
+ * add-on rate is for adding it to another package.
+ */
+export function bookingPriceCents(pkg: ShootPackage) {
+  const rate = pkg.rates.find((r) => r.label !== "Add-on");
+  return rate?.price ? Math.round(rate.price * 100) : null;
 }

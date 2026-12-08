@@ -54,7 +54,11 @@ export function SiteFooter() {
           © {site.copyrightYear} {siteConfig.name}
         </span>
         <span>{site.location}</span>
-        <a href="#main">Back to top ↑</a>
+        <span className={styles.bottomLinks}>
+          {/* Plain link so the admin area isn't prefetched for every visitor. Signed-out visitors land on the login page. */}
+          <a href="/admin">Admin</a>
+          <a href="#main">Back to top ↑</a>
+        </span>
       </div>
     </footer>
   );

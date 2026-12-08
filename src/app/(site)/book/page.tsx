@@ -1,25 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { bookingConfig, payOnline } from "@/config/booking";
 import { BookingForm, BookingFormFromUrl } from "@/components/site/BookingForm";
 import { FormCard } from "@/components/site/FormCard";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
+import opiumBedroom from "@/assets/opium-bedroom.jpg";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
   title: "Book the House",
-  description: "Request a date at the House of Butts for your photoshoot, brandshoot, or film.",
+  description:
+    "Book the House of Butts for your photoshoot, brandshoot, or film. Pick an open time and pay online.",
 };
 
 export default function BookPage() {
   return (
     <>
       <PageHero title="Your butt," accent="on the calendar." overlap>
-        <p>
-          Pick a package, give us a date, and tell us what you&rsquo;re dreaming up. We&rsquo;ll
-          confirm availability and pricing personally.
-        </p>
+        {payOnline ? (
+          <p>
+            Pick a package and an open time, pay securely, and the house is yours. No back-and-forth
+            required.
+          </p>
+        ) : (
+          <p>
+            Pick a package and an open time, and we&rsquo;ll hold it while we look over your request.
+            We&rsquo;ll take it from there, personally.
+          </p>
+        )}
       </PageHero>
 
       <section className={styles.formSection}>
@@ -28,7 +38,11 @@ export default function BookPage() {
             <FormCard
               title="Reserve your"
               accent="Butt-Venture."
-              intro="Four short steps. Nothing is charged until we've confirmed your date and rate."
+              intro={
+                payOnline
+                  ? "Four short steps. Your time is booked the moment you pay."
+                  : "Four short steps. Nothing is charged until we've approved your request."
+              }
             >
               {/* The package comes from ?package=…, which is only known at request time. */}
               <Suspense fallback={<BookingForm />}>
@@ -38,29 +52,56 @@ export default function BookPage() {
           </div>
 
           <aside className={styles.formAside}>
-            <Photo label="The Opium Bedroom" tone="mustard" ratio="4 / 3" sizes="(min-width: 64rem) 30vw, 100vw" />
+            <Photo
+              label="The Opium Bedroom"
+              src={opiumBedroom}
+              alt="A model in a cream silk robe sits on the carved opium bed, arms raised to the canopy"
+              caption="The Opium Bedroom"
+              ratio="4 / 3"
+              sizes="(min-width: 64rem) 30vw, 100vw"
+            />
 
             <div className={styles.panel}>
               <p className={styles.asideLabel}>How booking works</p>
               <ol className={styles.steps}>
                 <li>
                   <span>
-                    <strong>Send a request</strong>
-                    Choose a package and a date or two.
+                    <strong>Pick your time</strong>
+                    Choose a package and any open {bookingConfig.blockHours}-hour block on the calendar.
                   </span>
                 </li>
-                <li>
-                  <span>
-                    <strong>We confirm</strong>
-                    We&rsquo;ll check the calendar and reply with your rate.
-                  </span>
-                </li>
-                <li>
-                  <span>
-                    <strong>Lock it in</strong>
-                    Secure your date and start planning the look.
-                  </span>
-                </li>
+                {payOnline ? (
+                  <>
+                    <li>
+                      <span>
+                        <strong>Pay securely</strong>
+                        Checkout is handled by Stripe. Your time is held while you pay.
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <strong>It&rsquo;s yours</strong>
+                        You&rsquo;ll get a receipt by email. Start planning the look.
+                      </span>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <span>
+                        <strong>We review it</strong>
+                        Your time is held while we look over the request. The house is mid-renovation,
+                        so we check every shoot personally.
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <strong>Contract &amp; invoice</strong>
+                        Once approved, we&rsquo;ll email your contract and invoice to lock it in.
+                      </span>
+                    </li>
+                  </>
+                )}
               </ol>
             </div>
 

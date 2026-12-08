@@ -41,6 +41,10 @@ export function SiteHeader() {
       </a>
       <header className={styles.header} data-solid={solid || undefined} data-open={menuOpen || undefined}>
         <div className={styles.inner}>
+          <Link href="/" className={styles.logo} onClick={close}>
+            <Wordmark variant="line" tone={solid ? "dark" : "light"} width={220} preload />
+          </Link>
+
           <nav className={styles.nav} aria-label="Main">
             <button
               type="button"
@@ -62,10 +66,6 @@ export function SiteHeader() {
               ))}
             </ul>
           </nav>
-
-          <Link href="/" className={styles.logo} onClick={close}>
-            <Wordmark variant="line" tone={solid ? "dark" : "light"} width={220} preload />
-          </Link>
 
           <div className={styles.actions}>
             <Link href={site.bookCta.href} className={styles.cta} onClick={close}>

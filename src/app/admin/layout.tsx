@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { siteConfig } from "@/config/site";
 import { getAdminSession } from "@/lib/auth";
+import { countBookingRequests } from "@/lib/bookings";
 import { getContactCounts } from "@/lib/contact";
 import { ExternalLinkIcon, LogOutIcon } from "./_components/icons";
 import { SidebarNav } from "./_components/SidebarNav";
@@ -26,6 +27,11 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           contactBadge={
             <Suspense>
               <UnreadBadge />
+            </Suspense>
+          }
+          bookingsBadge={
+            <Suspense>
+              <RequestsBadge />
             </Suspense>
           }
         />
@@ -73,6 +79,19 @@ async function UnreadBadge() {
   return (
     <span className={styles.navBadge} aria-label={`${unread} unread`}>
       {unread > 99 ? "99+" : unread}
+    </span>
+  );
+}
+
+async function RequestsBadge() {
+  const { isAdmin } = await getAdminSession();
+  if (!isAdmin) return null;
+
+  const requests = await countBookingRequests();
+  if (requests === 0) return null;
+  return (
+    <span className={styles.navBadge} aria-label={`${requests} booking ${requests === 1 ? "request" : "requests"} to review`}>
+      {requests > 99 ? "99+" : requests}
     </span>
   );
 }

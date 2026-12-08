@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { formatBlock, formatShortDay } from "@/lib/booking-time";
+import { getBookingCounts, listBookings } from "@/lib/bookings";
 import { getContactCounts, listContactSubmissions } from "@/lib/contact";
 import { getSubscriberCounts, listSubscribers } from "@/lib/subscribers";
 import { formatDateTime } from "./_components/format";
@@ -13,7 +15,7 @@ export default function DashboardPage() {
       <header className={styles.pageHeader}>
         <div>
           <h1 className={styles.title}>Dashboard</h1>
-          <p className={styles.subtitle}>A quick look at signups and messages.</p>
+          <p className={styles.subtitle}>A quick look at bookings, signups and messages.</p>
         </div>
       </header>
       <Suspense fallback={<p className={styles.muted}>Loading…</p>}>
@@ -24,14 +26,22 @@ export default function DashboardPage() {
 }
 
 async function Overview() {
-  const [subscriberCounts, contactCounts, recentSubscribers, recentMessages] = await Promise.all([
-    getSubscriberCounts(),
-    getContactCounts(),
-    listSubscribers(1, RECENT_COUNT),
-    listContactSubmissions("all", 1, RECENT_COUNT),
-  ]);
+  const [bookingCounts, requests, nextBookings, subscriberCounts, contactCounts, recentSubscribers, recentMessages] =
+    await Promise.all([
+      getBookingCounts(),
+      listBookings("requests", 1, RECENT_COUNT),
+      listBookings("upcoming", 1, RECENT_COUNT),
+      getSubscriberCounts(),
+      getContactCounts(),
+      listSubscribers(1, RECENT_COUNT),
+      listContactSubmissions("all", 1, RECENT_COUNT),
+    ]);
 
   const stats = [
+    { label: "Requests to review", value: bookingCounts.requests, href: "/admin/bookings" },
+    { label: "Upcoming bookings", value: bookingCounts.upcoming, href: "/admin/bookings?filter=upcoming" },
+    { label: "Bookings in the next 7 days", value: bookingCounts.thisWeek, href: "/admin/bookings?filter=upcoming" },
+    { label: "Approved, not paid yet", value: bookingCounts.awaitingPayment, href: "/admin/bookings?filter=upcoming" },
     { label: "Email signups", value: subscriberCounts.total, href: "/admin/email-list" },
     { label: "New signups this week", value: subscriberCounts.lastWeek, href: "/admin/email-list" },
     { label: "Unread messages", value: contactCounts.unread, href: "/admin/contact?status=unread" },
@@ -48,6 +58,55 @@ async function Overview() {
           </Link>
         ))}
       </div>
+
+      {requests.bookings.length > 0 && (
+        <section className={`${styles.card} ${styles.dashboardBookings}`}>
+          <header className={styles.panelHeader}>
+            <h2>Requests to review</h2>
+            <Link href="/admin/bookings">View all</Link>
+          </header>
+          <ul className={styles.panelList}>
+            {requests.bookings.map((booking) => (
+              <li key={booking.id}>
+                <Link href={`/admin/bookings/${booking.id}`} className={styles.panelLink}>
+                  <span className={styles.primaryText}>
+                    <span className={styles.dot} />
+                    {booking.name}
+                  </span>
+                  <span className={styles.preview}>{booking.packageName}</span>
+                </Link>
+                <span className={styles.secondaryText}>
+                  {formatShortDay(booking.startsAt)} · {formatBlock(booking.startsAt, booking.endsAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className={`${styles.card} ${styles.dashboardBookings}`}>
+        <header className={styles.panelHeader}>
+          <h2>Next bookings</h2>
+          <Link href="/admin/bookings?filter=upcoming">View all</Link>
+        </header>
+        {nextBookings.bookings.length === 0 ? (
+          <p className={styles.empty}>No upcoming bookings yet.</p>
+        ) : (
+          <ul className={styles.panelList}>
+            {nextBookings.bookings.map((booking) => (
+              <li key={booking.id}>
+                <Link href={`/admin/bookings/${booking.id}`} className={styles.panelLink}>
+                  <span className={styles.primaryText}>{booking.name}</span>
+                  <span className={styles.preview}>{booking.packageName}</span>
+                </Link>
+                <span className={styles.secondaryText}>
+                  {formatShortDay(booking.startsAt)} · {formatBlock(booking.startsAt, booking.endsAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className={styles.panels}>
         <section className={styles.card}>

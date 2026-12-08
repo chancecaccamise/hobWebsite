@@ -113,3 +113,33 @@ export const ExternalLinkIcon = () => (
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
   </Icon>
 );
+
+export const CalendarIcon = () => (
+  <Icon>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4" />
+    <path d="M8 2v4" />
+    <path d="M3 10h18" />
+  </Icon>
+);
+
+export const CalendarCheckIcon = () => (
+  <Icon>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4" />
+    <path d="M8 2v4" />
+    <path d="M3 10h18" />
+    <path d="m9 16 2 2 4-4" />
+  </Icon>
+);
+
+export const CalendarOffIcon = () => (
+  <Icon>
+    <path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18" />
+    <path d="M21 15.5V6a2 2 0 0 0-2-2H9.5" />
+    <path d="M16 2v4" />
+    <path d="M3 10h7" />
+    <path d="M21 10h-5.5" />
+    <path d="m2 2 20 20" />
+  </Icon>
+);

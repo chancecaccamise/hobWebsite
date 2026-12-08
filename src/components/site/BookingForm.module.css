@@ -1,0 +1,327 @@
+/* The booking form shown one step at a time: a progress bar, one panel that
+   slides in, and Back / Continue underneath. Field styling comes from
+   forms.module.css. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 3.5vw, 2.5rem);
+  scroll-margin-top: 7rem; /* Clears the fixed header when we scroll back up. */
+}
+
+/* Progress: four segments that fill in as you go. Past steps are clickable. */
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.progressButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0 0 0.25rem;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The segment bar, with an ink fill that sweeps in. */
+.progressButton::before {
+  content: "";
+  width: 100%;
+  height: 3px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0 100%,
+    var(--rule);
+  transition: background-size 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.progressItem[data-state="done"] .progressButton::before,
+.progressItem[data-state="current"] .progressButton::before {
+  background-size: 100% 100%;
+}
+
+.progressItem[data-state="current"] .progressButton::before {
+  background-image: linear-gradient(var(--mustard), var(--mustard));
+}
+
+.progressButton:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.progressButton:not(:disabled):hover .progressLabel {
+  color: var(--oxblood);
+}
+
+.progressButton:focus-visible {
+  outline: 2px solid var(--mustard);
+  outline-offset: 4px;
+}
+
+.progressIndex {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--mustard);
+}
+
+.progressLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.progressItem[data-state="current"] .progressLabel,
+.progressItem[data-state="done"] .progressLabel {
+  color: var(--ink);
+}
+
+/* Panels: only the current one is shown; it slides in from the side you're
+   heading towards. */
+
+.viewport {
+  overflow: hidden;
+  /* Room for focus rings and the package cards' hover lift. */
+  margin: -0.5rem;
+  padding: 0.5rem;
+}
+
+.panel {
+  animation: slideFromRight 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel[data-direction="back"] {
+  animation-name: slideFromLeft;
+}
+
+.panel legend:focus {
+  outline: none;
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+}
+
+.error {
+  margin-top: 1.5rem;
+}
+
+.banner {
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--mustard);
+  background: rgba(201, 150, 46, 0.1);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* Package cards: the price per block, and packages not bookable online yet. */
+
+.choicePrice {
+  margin-top: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.choiceOff {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.choiceOff:hover {
+  border-color: rgba(28, 20, 13, 0.18);
+  transform: none;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.25rem -1.35rem 0;
+  padding: 1rem 1.35rem 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.total strong {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* Recap on the last step, with a way back to each earlier step. */
+
+.summary {
+  margin-top: 2rem;
+  padding: 1.25rem 1.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.summaryList {
+  margin-top: 0.5rem;
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.summaryRow:first-child {
+  border-top: none;
+}
+
+.summaryRow dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.summaryRow dd {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.edit,
+.back {
+  padding: 0 0 0.2rem;
+  border: none;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.edit:hover,
+.back:hover {
+  color: var(--oxblood);
+}
+
+.edit:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--mustard);
+  outline-offset: 3px;
+}
+
+.edit:disabled,
+.back:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.back {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Back on the left, Continue / Send on the right. */
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.nav > [type="submit"] {
+  margin-left: auto;
+}
+
+.fine {
+  margin-top: -0.75rem;
+  text-align: right;
+}
+
+@media (max-width: 36rem) {
+  /* Only the current step's name fits on a phone. */
+  .progressItem:not([data-state="current"]) .progressLabel {
+    visibility: hidden;
+  }
+
+  .progressLabel {
+    white-space: nowrap;
+  }
+
+  /* Keep the last step's name inside the card. */
+  .progressItem:last-child .progressLabel {
+    align-self: flex-end;
+  }
+
+  .summaryRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .summaryRow dt {
+    grid-column: 1 / -1;
+  }
+
+  .fine {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .progressButton::before {
+    transition: none;
+  }
+}

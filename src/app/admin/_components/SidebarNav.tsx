@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import {
   AtSignIcon,
+  CalendarCheckIcon,
+  CalendarIcon,
+  CalendarOffIcon,
   ChevronDownIcon,
   DashboardIcon,
   InboxIcon,
@@ -15,7 +18,7 @@ import styles from "../admin.module.css";
 
 type NavItem = { href: string; label: string; icon: ReactNode; badge?: ReactNode };
 
-type Props = { contactBadge: ReactNode };
+type Props = { contactBadge: ReactNode; bookingsBadge: ReactNode };
 
 // The URL is only known at request time, so the nav prerenders without a
 // highlighted item and fills it in once the path is available.
@@ -33,15 +36,31 @@ function CurrentNavLinks(props: Props) {
 
 type NavGroup = { label: string; icon: ReactNode; badge?: ReactNode; items: NavItem[] };
 
-function NavLinks({ contactBadge, pathname }: Props & { pathname: string | null }) {
+function NavLinks({ contactBadge, bookingsBadge, pathname }: Props & { pathname: string | null }) {
   // Groups the admin has opened or closed by hand. Untouched groups are open
   // only while they contain the current page.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
-  const isActive = (href: string) =>
+  // Most specific match wins, so /admin/bookings/blocked doesn't also light
+  // up /admin/bookings.
+  const matches = (href: string) =>
     href === "/admin" ? pathname === href : pathname === href || !!pathname?.startsWith(`${href}/`);
+  const isActive = (href: string) =>
+    matches(href) &&
+    !groups.some((group) =>
+      group.items.some((other) => other.href.startsWith(`${href}/`) && matches(other.href)),
+    );
 
   const groups: NavGroup[] = [
+    {
+      label: "Bookings",
+      icon: <CalendarIcon />,
+      badge: bookingsBadge,
+      items: [
+        { href: "/admin/bookings", label: "Bookings", icon: <CalendarCheckIcon />, badge: bookingsBadge },
+        { href: "/admin/bookings/blocked", label: "Blocked Times", icon: <CalendarOffIcon /> },
+      ],
+    },
     {
       label: "Marketing",
       icon: <MegaphoneIcon />,

@@ -23,6 +23,7 @@ export const site = {
   nav: [
     { href: "/", label: "The House" },
     { href: "/packages", label: "Butt-Ventures" },
+    { href: "/shop", label: "Shop" },
     { href: "/magazine", label: "Butts Magazine" },
     { href: "/contact", label: "Tell Us Your Idea" },
   ],
