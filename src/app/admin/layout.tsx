@@ -5,7 +5,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { siteConfig } from "@/config/site";
 import { getAdminSession } from "@/lib/auth";
 import { getContactCounts } from "@/lib/contact";
-import { LogOutIcon } from "./_components/icons";
+import { ExternalLinkIcon, LogOutIcon } from "./_components/icons";
 import { SidebarNav } from "./_components/SidebarNav";
 import styles from "./admin.module.css";
 
@@ -29,6 +29,10 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             </Suspense>
           }
         />
+        <a href="/" className={styles.viewSite} target="_blank" rel="noopener">
+          <ExternalLinkIcon />
+          View website
+        </a>
         <Suspense>
           <Account />
         </Suspense>

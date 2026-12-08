@@ -1,0 +1,346 @@
+/* Shared layout for the inner pages (packages, book, magazine, contact). */
+
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.narrow {
+  max-width: 52rem;
+}
+
+.section {
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+.sectionAlt {
+  background: var(--paper-deep);
+}
+
+/* Two columns: content and a sticky aside. */
+.split {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  line-height: 1.5;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: "0" counter(step);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--mustard);
+  padding-top: 0.2rem;
+}
+
+.steps strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.muted {
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.muted a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.muted a:hover {
+  color: var(--oxblood);
+}
+
+/* Form pages (contact, book): a card pulled up into the hero band. */
+
+.formSection {
+  padding-bottom: clamp(4rem, 9vw, 7rem);
+}
+
+.formLayout {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+.formMain {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-8rem, -9vw, -3.5rem);
+}
+
+.formAside {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.asideLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Snapshot-style portraits. */
+.polaroids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding: 0.5rem 0.5rem 0;
+}
+
+.polaroid {
+  padding: 0.6rem 0.6rem 0.2rem;
+  background: #fff;
+  box-shadow: 0 18px 30px -18px rgba(28, 20, 13, 0.45);
+  transform: rotate(-2.5deg);
+  transition: transform 0.3s ease;
+}
+
+.polaroid:nth-child(even) {
+  margin-top: 1.75rem;
+  transform: rotate(2deg);
+}
+
+.polaroid:hover {
+  transform: rotate(0) scale(1.02);
+}
+
+.polaroid figcaption {
+  padding: 0.65rem 0 0.55rem;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  color: var(--ink);
+}
+
+/* Dark panel with numbered steps. */
+.panel {
+  position: relative;
+  padding: 2rem 1.9rem;
+  background: var(--teak);
+  color: var(--paper);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid var(--rule-light);
+  pointer-events: none;
+}
+
+.panel .asideLabel {
+  margin-bottom: 1.4rem;
+  color: var(--mustard-soft);
+}
+
+.panel .steps li {
+  color: rgba(243, 236, 223, 0.8);
+}
+
+.panel .steps strong {
+  color: var(--paper);
+}
+
+.panel a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panel a:hover {
+  color: var(--mustard-soft);
+}
+
+/* Label / value rows (location, socials). */
+.details {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+
+.detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.detail dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.detail dd {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  text-align: right;
+}
+
+.detail a:hover {
+  color: var(--oxblood);
+}
+
+/* Spaces (packages page) */
+
+.spaces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 2.5rem 1.25rem;
+  margin-top: 3rem;
+  list-style: none;
+}
+
+.space {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.spaceName {
+  margin-top: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.spaceNote {
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* Long-form copy (magazine page) */
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.prose p:first-child::first-letter {
+  float: left;
+  margin: 0.1em 0.12em 0 0;
+  font-family: var(--font-serif);
+  font-size: 4.2em;
+  line-height: 0.8;
+  color: var(--oxblood);
+}
+
+/* Editor's placeholder for facts still to come. */
+.tk {
+  padding: 0 0.3em;
+  border-radius: 2px;
+  background: var(--mustard-soft);
+  color: var(--ink);
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.pullQuote {
+  margin: 1.5rem 0;
+  padding: 2rem 0;
+  border-block: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Closing call to action */
+
+.cta {
+  padding-block: clamp(4.5rem, 10vw, 8rem);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ctaLine {
+  max-width: 22ch;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.ctaLine em {
+  color: var(--mustard-soft);
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 64rem) {
+  .formLayout {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: clamp(3rem, 5vw, 5rem);
+  }
+
+  .formAside {
+    position: sticky;
+    top: 7rem;
+    padding-top: 3rem;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .aside {
+    position: sticky;
+    top: 7rem;
+  }
+}

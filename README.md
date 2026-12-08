@@ -1,6 +1,25 @@
 # House of Butts
 
-Coming-soon landing page with a launch countdown and email signup, built with [Next.js](https://nextjs.org) (App Router, TypeScript).
+Boudoir studio website built with [Next.js](https://nextjs.org) (App Router, TypeScript), with Supabase for signups, messages and the admin dashboard.
+
+## Website
+
+The site lives in [`src/app/(site)/`](src/app/(site)/), sharing a header and footer:
+
+| Route | Page |
+| --- | --- |
+| `/` | Home: hero, intro, the four shoot types, photographers, packages, Butts Magazine teaser |
+| `/packages` | Choose Your Butt-Venture: every package plus the spaces |
+| `/book` | Booking request form. `?package=<slug>` preselects a package |
+| `/magazine` | Butts Magazine / Brain Brothel statement and history-tour signup |
+| `/contact` | "Tell us your idea" form |
+
+- **Packages and prices:** [`src/config/packages.ts`](src/config/packages.ts). A `null` price shows "Pricing soon". Slugs are used in booking links and will map to Stripe prices, so keep them stable.
+- **Navigation, tagline, location:** `site` in [`src/config/site.ts`](src/config/site.ts).
+- **Logo:** artwork from the logo deck (option 3 lettering, option 7 heart) in [`src/assets/brand/`](src/assets/brand/), rendered by [`Wordmark`](src/components/site/Wordmark.tsx). Each comes in `light` (for dark backgrounds) and `dark` ink.
+- **Photos:** every image slot is a [`Photo`](src/components/site/Photo.tsx) that shows a labelled placeholder until it gets a `src`. To add a real photo, put it in `src/assets/`, import it, and pass it as `src`; the label says which shot belongs there.
+- **Booking requests:** until Stripe and the bookings dashboard exist, `/book` submits to `requestBooking` in [`src/app/actions.ts`](src/app/actions.ts), which delivers it like a contact message (admin inbox and Formspree email) with subject "Booking request: …" and inquiry type `booking`.
+- **Signups:** the newsletter forms (footer, home page, magazine page) save to the `subscribers` table.
 
 ## Getting started
 
@@ -22,10 +41,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Configuration
 
-- **Copy, launch date, social links:** [`src/config/site.ts`](src/config/site.ts). The headline and subtext are placeholders. Social links with an empty `href` are hidden.
-- **Logo:** [`src/components/Logo.tsx`](src/components/Logo.tsx) renders a placeholder wordmark — replace it with the real logo when it's ready.
-- **Background photo:** [`src/assets/hero.jpg`](src/assets/hero.jpg). Replace the file (same name) to change it; the darkening overlay lives in [`src/app/page.module.css`](src/app/page.module.css).
-- **Launch date via env:** copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_LAUNCH_DATE` (ISO 8601 with a timezone offset). Restart `npm run dev` after changing it.
+- **Site name, description, social links, admin time zone:** `siteConfig` in [`src/config/site.ts`](src/config/site.ts). Social links with an empty `href` are hidden.
+- **Hero photo:** [`src/assets/hero.jpg`](src/assets/hero.jpg). Replace the file (same name) to change it; the darkening overlay lives in [`src/app/(site)/home.module.css`](src/app/(site)/home.module.css).
 
 ## Supabase
 
@@ -36,19 +53,19 @@ One-time setup in the Supabase dashboard:
 1. **Database:** open the SQL Editor and run each file in [`supabase/migrations/`](supabase/migrations/) in order (oldest first). They create the `subscribers`, `admins` and `contact_submissions` tables and their row-level security policies.
 2. **Auth URLs:** under Authentication → URL Configuration, set the Site URL to the production domain and add `http://localhost:3000/**` and `https://<your-domain>/**` to Redirect URLs, so confirmation emails link back to the right place.
 
-## Email signups
+## Forms
 
-The form submits to a Server Action ([`src/app/actions.ts`](src/app/actions.ts)) that validates the address and saves it to the `subscribers` table via [`src/lib/subscribers.ts`](src/lib/subscribers.ts). Visitors can add their email but row-level security stops anyone except admins from reading the list.
+All forms submit to Server Actions in [`src/app/actions.ts`](src/app/actions.ts):
 
-## Contact form
-
-The "Pull up a chair" form below the signup ([`src/components/ContactForm.tsx`](src/components/ContactForm.tsx)) asks for full name, email, an optional phone number and a message. Its heading and text live in `contact` in [`src/config/site.ts`](src/config/site.ts). It submits to the `submitContact` Server Action in [`src/app/actions.ts`](src/app/actions.ts), which validates the input and saves it to `contact_submissions`. The table also has optional `subject` and `inquiryType` columns, saved if a future form sends those fields.
+- **Newsletter** (`subscribe`): validates the address and saves it to `subscribers` via [`src/lib/subscribers.ts`](src/lib/subscribers.ts). Visitors can add their email but row-level security stops anyone except admins from reading the list.
+- **Tell us your idea** (`submitContact`, on `/contact`): name, email, optional phone, who's asking (saved as `inquiryType`) and a message. Saved to `contact_submissions` and emailed via Formspree.
+- **Booking request** (`requestBooking`, on `/book`): see Website above.
 
 ## Admin dashboard
 
 Only accounts you've granted access can see the dashboard:
 
-- `/admin`: totals and the latest signups and messages
+- `/admin`: totals and the latest signups and messages. **View website** in the sidebar opens the site.
 - `/admin/email-list`: every email signup
 - `/admin/contact`: contact form messages, filterable by read status. Opening a message marks it read; messages can be marked unread or deleted.
 
@@ -70,22 +87,21 @@ Access is enforced in three places: [`src/proxy.ts`](src/proxy.ts) redirects sig
 
 ```
 src/
-  assets/hero.jpg       Background photo
+  assets/hero.jpg       Opium bed photo (home page hero)
+  assets/brand/         Logo artwork
   app/
     layout.tsx          Fonts, metadata
-    page.tsx            Landing page
-    actions.ts          Signup Server Action
+    (site)/             The website: layout, pages, styles
+    actions.ts          Signup, contact and booking Server Actions
     globals.css         Global styles and color tokens
     (auth)/             /login and /signup pages, auth Server Actions
     auth/confirm/       Handles the email confirmation link
     admin/              Admin dashboard (sidebar layout, pages, actions)
   components/
-    Logo.tsx            Placeholder logo
-    Countdown.tsx       Live countdown (client component)
-    SignupForm.tsx      Email form (client component)
-    ContactForm.tsx     Contact form (client component)
+    site/               Website components (header, footer, photo slots, forms, ...)
     SocialLinks.tsx     Social icons
   config/site.ts        Editable site content
+  config/packages.ts    Packages and prices
   lib/
     auth.ts             Admin session checks
     contact.ts          Contact form storage

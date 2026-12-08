@@ -1,0 +1,110 @@
+.footer {
+  background: var(--teak);
+  color: var(--paper);
+}
+
+.inner {
+  display: grid;
+  gap: 3.5rem;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(4rem, 8vw, 6.5rem) var(--gutter) 3.5rem;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.wordmark {
+  width: min(300px, 70vw);
+  height: auto;
+}
+
+.tagline {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.columns {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.column > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.column a {
+  opacity: 0.85;
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.column a:hover {
+  color: var(--mustard-soft);
+  opacity: 1;
+}
+
+.columnTitle {
+  margin-bottom: 1.1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mustard);
+}
+
+.letter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.letter .columnTitle {
+  margin-bottom: 0;
+}
+
+.letterText {
+  max-width: 26rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 300;
+  line-height: 1.45;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 2rem;
+  border-top: 1px solid var(--rule-light);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr 1.6fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .inner {
+    grid-template-columns: 1fr 2fr;
+  }
+}

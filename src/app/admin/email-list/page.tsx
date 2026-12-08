@@ -12,7 +12,7 @@ export default function EmailListPage({ searchParams }: PageProps<"/admin/email-
       <header className={styles.pageHeader}>
         <div>
           <h1 className={styles.title}>Email List</h1>
-          <p className={styles.subtitle}>People who signed up for launch updates on the home page.</p>
+          <p className={styles.subtitle}>People who signed up for updates on the website.</p>
         </div>
       </header>
       <Suspense fallback={<p className={styles.muted}>Loading…</p>}>

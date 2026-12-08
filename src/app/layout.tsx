@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
-import { siteConfig } from "@/config/site";
+import { site, siteConfig } from "@/config/site";
 import "./globals.css";
 
 const serifFont = Fraunces({
@@ -15,7 +15,10 @@ const bodyFont = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} — Coming Soon`,
+  title: {
+    default: `${siteConfig.name} — ${site.tagline}`,
+    template: `%s — ${siteConfig.name}`,
+  },
   description: siteConfig.description,
 };
 

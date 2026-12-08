@@ -175,6 +175,25 @@
   text-align: center;
 }
 
+.viewSite {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: auto 0.75rem 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.6rem;
+  color: var(--sidebar-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.viewSite:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+
 .account {
   display: flex;
   flex-direction: column;
@@ -704,6 +723,11 @@
 
   .accountEmail {
     display: none;
+  }
+
+  .viewSite {
+    grid-column: 1 / -1;
+    margin: 0 0.75rem 0.75rem;
   }
 
   .nav {

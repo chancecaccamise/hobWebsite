@@ -5,6 +5,21 @@
   --accent-hover: #f8c49a;
   --accent-ink: #2a1a0e;
   color-scheme: dark;
+
+  /* Website palette, pulled from the opium bed: teak, mustard silk, navy. */
+  --paper: #f3ecdf;
+  --paper-deep: #e9dfcc;
+  --ink: #1c140d;
+  --ink-soft: #5a4836;
+  --teak: #3a2416;
+  --mustard: #c9962e;
+  --mustard-soft: #e3bd63;
+  --oxblood: #6b1d22;
+  --navy: #26324a;
+  --rule: rgba(28, 20, 13, 0.16);
+  --rule-light: rgba(243, 236, 223, 0.22);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --max: 88rem;
 }
 
 html {

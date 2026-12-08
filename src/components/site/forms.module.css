@@ -1,0 +1,334 @@
+/* Shared form styling for the website (booking and idea forms). Editorial:
+   underlined fields, numbered groups, pill choices. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.25rem, 4vw, 3rem);
+}
+
+/* A numbered group of fields: "01 · About you". */
+.group {
+  min-width: 0;
+  border: none;
+}
+
+.groupHead {
+  float: left; /* Lets the legend sit inside the fieldset's normal flow. */
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.groupHead + * {
+  clear: both;
+}
+
+.groupIndex {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--mustard);
+}
+
+.groupHint {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-style: normal;
+  color: var(--ink-soft);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.optional {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  opacity: 0.8;
+}
+
+/* Underlined field with a mustard line that draws in on focus. */
+.input {
+  width: 100%;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid rgba(28, 20, 13, 0.28);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--mustard), var(--mustard)) no-repeat 0 100% / 0 2px,
+    transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  transition:
+    border-color 0.2s ease,
+    background-size 0.35s ease;
+}
+
+.input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.55;
+}
+
+.input:hover {
+  border-bottom-color: var(--ink);
+}
+
+.input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+  background-size: 100% 2px;
+}
+
+.input[type="date"] {
+  min-height: 3rem;
+}
+
+.textarea {
+  height: auto;
+  min-height: 10rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(28, 20, 13, 0.2);
+  background: rgba(255, 255, 255, 0.5);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.textarea:focus {
+  border-color: var(--ink);
+  background: #fff;
+}
+
+/* Pill choices (single choice, radio inputs). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+  border: none;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgba(28, 20, 13, 0.25);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.chip:hover span {
+  border-color: var(--ink);
+}
+
+.chip input:checked + span {
+  border-color: var(--teak);
+  background: var(--teak);
+  color: var(--paper);
+}
+
+.chip input:checked + span::before {
+  content: "✦";
+  font-size: 0.7em;
+  color: var(--mustard-soft);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+/* Package picker: radio cards. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: 0.75rem;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 1px solid rgba(28, 20, 13, 0.18);
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.choice:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--teak);
+  background: var(--teak);
+  color: var(--paper);
+}
+
+/* Check mark in the corner of the chosen package. */
+.choice:has(input:checked)::after {
+  content: "✦";
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  color: var(--mustard-soft);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choiceTier {
+  padding-right: 1.25rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.choiceName {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.choiceTitle {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  padding-top: 0.5rem;
+}
+
+.fine {
+  flex: 1;
+  min-width: 14rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.error {
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--oxblood);
+  background: rgba(107, 29, 34, 0.07);
+  color: var(--oxblood);
+}
+
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 5vw, 3rem) 0;
+  text-align: center;
+}
+
+.successTitle {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.successTitle em {
+  color: var(--oxblood);
+}
+
+.successText {
+  max-width: 30rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 36rem) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .groupHint {
+    display: none;
+  }
+}

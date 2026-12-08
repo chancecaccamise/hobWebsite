@@ -1,0 +1,96 @@
+.form {
+  --nf-ink: var(--paper);
+  --nf-line: var(--rule-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  width: 100%;
+  max-width: 30rem;
+  border-bottom: 1px solid var(--nf-ink);
+  color: var(--nf-ink);
+}
+
+.form[data-tone="dark"] {
+  --nf-ink: var(--ink);
+  --nf-line: var(--rule);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.form:focus-within {
+  border-bottom-color: var(--mustard);
+}
+
+.button {
+  padding: 0 0 0 1rem;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--mustard);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  flex-basis: 100%;
+  padding: 0.6rem 0;
+  font-size: 0.85rem;
+  color: #f0a3a3;
+}
+
+.form[data-tone="dark"] .error {
+  color: var(--oxblood);
+}
+
+.success {
+  max-width: 30rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--paper);
+}
+
+.success[data-tone="dark"] {
+  color: var(--ink);
+}
+
+.honeypot,
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

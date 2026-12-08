@@ -1,37 +1,45 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 import { subscribe, type SubscribeState } from "@/app/actions";
-import styles from "./SignupForm.module.css";
+import styles from "./NewsletterForm.module.css";
 
 const initialState: SubscribeState = { status: "idle", message: "" };
 
-export function SignupForm() {
+// Email signup; saves to the subscribers list shown in the admin dashboard.
+export function NewsletterForm({
+  button = "Subscribe",
+  tone = "light",
+}: {
+  button?: string;
+  tone?: "light" | "dark";
+}) {
   const [state, formAction, pending] = useActionState(subscribe, initialState);
+  const id = useId();
 
   if (state.status === "success") {
     return (
-      <p className={styles.success} role="status">
+      <p className={styles.success} data-tone={tone} role="status">
         {state.message}
       </p>
     );
   }
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
-      <label htmlFor="email" className={styles.visuallyHidden}>
+    <form action={formAction} className={styles.form} data-tone={tone} noValidate>
+      <label htmlFor={`${id}-email`} className={styles.visuallyHidden}>
         Email address
       </label>
       <input
-        id="email"
+        id={`${id}-email`}
         name="email"
         type="email"
-        placeholder="Email Address"
+        placeholder="Your email address"
         autoComplete="email"
         required
         className={styles.input}
         aria-invalid={state.status === "error"}
-        aria-describedby={state.status === "error" ? "signup-error" : undefined}
+        aria-describedby={state.status === "error" ? `${id}-error` : undefined}
       />
       {/* Honeypot for bots; hidden from people and assistive tech. */}
       <input
@@ -43,10 +51,10 @@ export function SignupForm() {
         className={styles.honeypot}
       />
       <button type="submit" className={styles.button} disabled={pending}>
-        {pending ? "Signing up…" : "Get updates"}
+        {pending ? "One moment…" : button}
       </button>
       {state.status === "error" && (
-        <p id="signup-error" className={styles.error} role="alert">
+        <p id={`${id}-error`} className={styles.error} role="alert">
           {state.message}
         </p>
       )}
