@@ -159,7 +159,7 @@ async function BookingDetail({ params }: Pick<PageProps<"/admin/bookings/[id]">,
         <p className={styles.messageBody}>{booking.notes || "No notes about the vision."}</p>
         {booking.adminNote && (
           <p className={styles.adminNote}>
-            <strong>Admin note:</strong> {booking.adminNote}
+            <strong>Note:</strong> {booking.adminNote}
           </p>
         )}
       </article>
@@ -174,7 +174,7 @@ async function BookingDetail({ params }: Pick<PageProps<"/admin/bookings/[id]">,
           </p>
           <form className={styles.adminForm}>
             <label className={styles.adminField}>
-              <span>Note (only admins see this)</span>
+              <span>Note (optional)</span>
               <textarea name="note" rows={2} maxLength={2000} placeholder="e.g. Contract sent Dec 9" />
             </label>
             <div className={styles.messageActions}>
@@ -209,7 +209,7 @@ async function BookingDetail({ params }: Pick<PageProps<"/admin/bookings/[id]">,
               </label>
             )}
             <label className={styles.adminField}>
-              <span>Note (only admins see this)</span>
+              <span>Note (optional)</span>
               <textarea name="note" rows={2} maxLength={2000} placeholder="e.g. Customer asked to cancel" />
             </label>
             <div>

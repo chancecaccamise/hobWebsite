@@ -314,7 +314,7 @@ export function ProductEditor({ product, categories }: { product: AdminProduct |
               {draft.status === "active"
                 ? "Customers can see it in the shop."
                 : draft.status === "draft"
-                  ? "Only admins can see it. Set it to Active when it's ready."
+                  ? "Not in the shop yet. Set it to Active when it's ready."
                   : "Hidden from the shop, but kept here."}
             </p>
             <label className={styles.adminField}>

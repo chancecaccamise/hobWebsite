@@ -49,7 +49,7 @@ export function BlockTimeForm({ today }: { today: string }) {
         All day
       </label>
       <label className={styles.adminField}>
-        <span>Reason (only admins see this)</span>
+        <span>Reason (optional)</span>
         <input type="text" name="reason" maxLength={200} placeholder="e.g. Private event, maintenance" />
       </label>
       {state.status !== "idle" && (
