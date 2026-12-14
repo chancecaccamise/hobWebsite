@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { submitBooking, type BookingFields, type BookingState } from "@/app/actions";
 import { bookingConfig, payOnline } from "@/config/booking";
-import { bookingPriceCents, findPackage, formatPrice, packages } from "@/config/packages";
+import { bookingPriceCents, findPackage, formatPrice, formatRate, insuranceNote, packages } from "@/config/packages";
 import { formatBlock, formatDay, zoneName } from "@/lib/booking-time";
 import { BookingCalendar } from "./BookingCalendar";
 import { buttonClass } from "./ButtonLink";
@@ -22,7 +22,7 @@ const SHOOT_TYPES = [
 ];
 
 const STEPS = [
-  { title: "Choose your Butt-Venture", short: "Butt-Venture" },
+  { title: "Choose your Ass-Venture", short: "Ass-Venture" },
   { title: "Pick your time", short: "Date & time", hint: `${bookingConfig.blockHours} hours, all yours` },
   { title: "About you", short: "About you" },
   payOnline
@@ -35,6 +35,7 @@ const LAST = STEPS.length - 1;
 // back to the right place.
 const FIELD_STEP: Record<keyof BookingFields, number> = {
   package: 0,
+  addOn: 0,
   startsAt: 1,
   shootType: 2,
   groupSize: 2,
@@ -46,13 +47,15 @@ const FIELD_STEP: Record<keyof BookingFields, number> = {
 
 /**
  * Packages a customer can pick. Paying online needs a price; requests can be
- * made for any package and priced when it's approved.
+ * made for any package and priced when it's approved. Packages arranged
+ * personally aren't in the form at all.
  */
+const offered = packages.filter((p) => p.bookOnline);
 const canBook = (slug: string) => {
   const pkg = findPackage(slug);
-  return !!pkg && (!payOnline || bookingPriceCents(pkg) !== null);
+  return !!pkg?.bookOnline && (!payOnline || bookingPriceCents(pkg) !== null);
 };
-const bookable = packages.filter((p) => canBook(p.slug));
+const bookable = offered.filter((p) => canBook(p.slug));
 
 const initialState: BookingState = { status: "idle", message: "" };
 
@@ -77,7 +80,7 @@ function summarize(get: Answers): Summary {
   const pkg = findPackage(get("package"));
   const group = get("groupSize");
   return [
-    { step: 0, label: "Butt-Venture", value: pkg ? `${pkg.name}, ${pkg.title}` : "" },
+    { step: 0, label: "Ass-Venture", value: [pkg?.name, pkg?.addOns && get("addOn")].filter(Boolean).join(" + ") },
     { step: 1, label: "Date & time", value: describeTime(get("startsAt")) },
     { step: 2, label: "You", value: [get("name"), get("email"), get("phone")].filter(Boolean).join(" · ") },
     {
@@ -127,6 +130,10 @@ export function BookingForm({
   const f = state.fields;
   const preferred = f?.package ?? defaultPackage;
   const selected = bookable.some((p) => p.slug === preferred) ? preferred : bookable[0]?.slug;
+
+  // The radio buttons keep the answer; this shows the add-ons that go with it.
+  const [chosenSlug, setChosenSlug] = useState(selected);
+  const addOns = findPackage(chosenSlug)?.addOns;
 
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(0);
@@ -193,9 +200,12 @@ export function BookingForm({
     if (i === 0 && !panel?.querySelector('input[name="package"]:checked')) {
       return {
         message: bookable.length
-          ? "Pick a Butt-Venture to continue."
+          ? "Pick an Ass-Venture to continue."
           : "Online booking opens soon. In the meantime, tell us your idea and we’ll set it up.",
       };
+    }
+    if (i === 0 && addOns && !panel?.querySelector('input[name="addOn"]:checked')) {
+      return { message: "Pick your add-on to continue." };
     }
     if (i === 1 && !startsAt) return { message: "Pick a day and a time to continue." };
     const field = firstInvalid(panel);
@@ -352,8 +362,7 @@ export function BookingForm({
         <fieldset {...panelProps(0)}>
           {head(0)}
           <div className={styles.choices} onChange={() => notice?.step === 0 && setNotice(null)}>
-            {packages.map((p) => {
-              const cents = bookingPriceCents(p);
+            {offered.map((p) => {
               const available = canBook(p.slug);
               return (
                 <label key={p.slug} className={`${styles.choice} ${available ? "" : steps.choiceOff}`}>
@@ -362,19 +371,31 @@ export function BookingForm({
                     name="package"
                     value={p.slug}
                     defaultChecked={p.slug === selected}
+                    onChange={() => setChosenSlug(p.slug)}
                     disabled={!available}
                     required
                   />
                   <span className={styles.choiceTier}>{p.tier}</span>
                   <span className={styles.choiceName}>{p.name}</span>
-                  <span className={styles.choiceTitle}>{p.title}</span>
-                  <span className={steps.choicePrice}>
-                    {cents === null ? "Pricing soon" : `${formatPrice(cents / 100)} · ${bookingConfig.blockHours} hrs`}
-                  </span>
+                  <span className={steps.choicePrice}>{formatRate(p)}</span>
                 </label>
               );
             })}
           </div>
+          {addOns && (
+            <fieldset
+              className={`${styles.chips} ${steps.addOns}`}
+              onChange={() => notice?.step === 0 && setNotice(null)}
+            >
+              <legend className={styles.label}>Pick your add-on</legend>
+              {addOns.map((addOn) => (
+                <label key={addOn} className={styles.chip}>
+                  <input type="radio" name="addOn" value={addOn} defaultChecked={f?.addOn === addOn} />
+                  <span>{addOn}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           {messages(0)}
         </fieldset>
 
@@ -492,6 +513,7 @@ export function BookingForm({
               )}
             </div>
           )}
+          <p className={steps.insurance}>{insuranceNote}</p>
           {messages(3)}
         </fieldset>
       </div>

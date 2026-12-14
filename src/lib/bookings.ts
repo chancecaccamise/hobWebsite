@@ -1,5 +1,6 @@
 import "server-only";
 import { bookingConfig } from "@/config/booking";
+import type { ShootPackage } from "@/config/packages";
 import { requireAdmin } from "@/lib/auth";
 import {
   addDays,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/booking-time";
 import { sendContactToFormspree } from "@/lib/formspree";
 import { stripe } from "@/lib/stripe";
+import { stripePriceFor } from "@/lib/stripe-packages";
 import { toError } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -217,6 +219,7 @@ export async function requestBooking(input: NewBooking): Promise<Booking | null>
  */
 export async function createCheckout(
   input: NewBooking & { amountCents: number },
+  pkg: ShootPackage,
   origin: string,
 ): Promise<string | null> {
   const supabase = createServiceClient();
@@ -247,19 +250,12 @@ export async function createCheckout(
         description: `${input.packageName} · ${when}`,
         metadata: { booking_id: id },
       },
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: bookingConfig.currency,
-            unit_amount: input.amountCents,
-            product_data: {
-              name: `House of Butts · ${input.packageName}`,
-              description: `${when} (${bookingConfig.blockHours} hours, Savannah time)`,
-            },
-          },
+      line_items: [{ quantity: 1, price: await stripePriceFor(pkg) }],
+      custom_text: {
+        submit: {
+          message: `${input.packageName}: ${when} (${bookingConfig.blockHours} hours, Savannah time).`,
         },
-      ],
+      },
       expires_at: Math.floor(checkoutExpires.getTime() / 1000),
       success_url: `${origin}/book/confirmed?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/book/release?booking=${id}&package=${encodeURIComponent(input.packageSlug)}`,

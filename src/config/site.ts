@@ -12,6 +12,10 @@ export const siteConfig = {
     tiktok: "https://www.tiktok.com/@hausofbutts",
     facebook: "",
   },
+
+  // Butts Magazine's Substack, e.g. "https://yourname.substack.com". While this
+  // is empty the Substack buttons are hidden and the magazine says "Coming soon".
+  substack: "https://buttsmagazine.substack.com",
 };
 
 // Website navigation and details shown in the header and footer.
@@ -22,7 +26,7 @@ export const site = {
 
   nav: [
     { href: "/", label: "The House" },
-    { href: "/packages", label: "Butt-Ventures" },
+    { href: "/packages", label: "Ass-Ventures" },
     { href: "/shop", label: "Shop" },
     { href: "/magazine", label: "Butts Magazine" },
     { href: "/contact", label: "Tell Us Your Idea" },

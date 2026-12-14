@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import {
   AtSignIcon,
+  BagIcon,
   CalendarCheckIcon,
   CalendarIcon,
   CalendarOffIcon,
@@ -13,6 +14,9 @@ import {
   InboxIcon,
   MailIcon,
   MegaphoneIcon,
+  PackageIcon,
+  TagIcon,
+  TextIcon,
 } from "./icons";
 import styles from "../admin.module.css";
 
@@ -59,6 +63,15 @@ function NavLinks({ contactBadge, bookingsBadge, pathname }: Props & { pathname:
       items: [
         { href: "/admin/bookings", label: "Bookings", icon: <CalendarCheckIcon />, badge: bookingsBadge },
         { href: "/admin/bookings/blocked", label: "Blocked Times", icon: <CalendarOffIcon /> },
+      ],
+    },
+    {
+      label: "Shop",
+      icon: <BagIcon />,
+      items: [
+        { href: "/admin/products", label: "Products", icon: <PackageIcon /> },
+        { href: "/admin/products/categories", label: "Categories", icon: <TagIcon /> },
+        { href: "/admin/products/shop-page", label: "Shop Page", icon: <TextIcon /> },
       ],
     },
     {

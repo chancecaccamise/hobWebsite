@@ -1,47 +1,65 @@
 import type { Metadata } from "next";
+import type { StaticImageData } from "next/image";
 import { site } from "@/config/site";
 import { ButtonLink } from "@/components/site/ButtonLink";
+import { HouseRules } from "@/components/site/HouseRules";
 import { PackagesGrid } from "@/components/site/PackagesGrid";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo, type PhotoTone } from "@/components/site/Photo";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import opiumBed from "@/assets/home/opium-bed-stretch.jpg";
+import tikiBar from "@/assets/sexton/sexton-6.jpg";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
-  title: "Choose Your Butt-Venture",
+  title: "Choose Your Ass-Venture",
   description:
-    "Book the Opium Bedroom, add a second room, or take the whole house and the Shipwrecked Tiki Bar & Garden.",
+    "Book the House of Butts in Savannah for your shoot: The Crescent Moon, The Double Cheek, The Full Moon, and opium bed elopements.",
 };
 
 // Only facts from the brief so far; add room details as they're written.
-const spaces: { name: string; note: string; tone: PhotoTone }[] = [
+// Spaces without a photo show a placeholder.
+const spaces: { name: string; note: string; tone: PhotoTone; src?: StaticImageData; alt?: string }[] = [
   {
     name: "The Opium Bedroom",
     note: "One room, one legendary bed. The only opium bed in the US available to shoot on.",
     tone: "mustard",
+    src: opiumBed,
+    alt: "Madame Kiki in a long cream robe sits on the edge of the carved opium bed, under a glass chandelier",
   },
-  { name: "Bedroom Two", note: "A whole new mood for The Double Cheek.", tone: "oxblood" },
-  { name: "Bedroom Three", note: "Included in The Whole Cheek.", tone: "navy" },
+  { name: "Bedroom Two", note: "A whole new mood.", tone: "oxblood" },
+  { name: "Bedroom Three", note: "One more place to change looks.", tone: "navy" },
   {
     name: "The Shipwrecked Tiki Bar & Garden",
-    note: "Home of a 1956 Pink Frigidaire stove. Book it alone or add it to any package.",
+    note: "Home of a 1956 Pink Frigidaire stove.",
     tone: "tiki",
+    src: tikiBar,
+    alt: "A model in corduroy overalls on the tiki bar beside the pink 1956 Frigidaire, swigging from a giant paint tube",
   },
 ];
 
 export default function PackagesPage() {
   return (
     <>
-      <PageHero title="Choose your" accent="Butt-Venture.">
+      <PageHero title="Choose your" accent="Ass-Venture.">
         <p>
-          Start with the Main Cheek, show a little more, or give us your all. Pricing is on its
-          way; send a request now and we&rsquo;ll confirm your date and rate personally.
+          Exclusive renovation pricing is here! Four different two-hour packages. As hands-on or
+          hands-off as you wish.
         </p>
       </PageHero>
 
       <section className={styles.section}>
         <div className={styles.container}>
           <PackagesGrid />
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="rules-heading">
+        <div className={styles.container}>
+          <SectionHeading id="rules-heading" accent="(Important) Stuff">
+            The Boring
+          </SectionHeading>
+          <HouseRules />
         </div>
       </section>
 
@@ -53,7 +71,14 @@ export default function PackagesPage() {
           <ul className={styles.spaces}>
             {spaces.map((space) => (
               <li key={space.name} className={styles.space}>
-                <Photo label={space.name} tone={space.tone} ratio="4 / 5" sizes="(min-width: 64rem) 25vw, 50vw" />
+                <Photo
+                  label={space.name}
+                  src={space.src}
+                  alt={space.alt}
+                  tone={space.tone}
+                  ratio="4 / 5"
+                  sizes="(min-width: 64rem) 25vw, 50vw"
+                />
                 <h3 className={styles.spaceName}>{space.name}</h3>
                 <p className={styles.spaceNote}>{space.note}</p>
               </li>

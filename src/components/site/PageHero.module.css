@@ -1,5 +1,6 @@
 .hero {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background: var(--teak);
   color: var(--paper);
@@ -13,14 +14,23 @@
   background: var(--navy);
 }
 
-/* Soft lamp-light glow plus grain, so the band feels like a room, not a box. */
+/* The photo is see-through, so the band's own color always tints it. Raise the
+   opacity to show more photo, lower it for more color. */
+.image {
+  z-index: -1;
+  opacity: 0.22;
+  object-fit: cover;
+  object-position: 60% 50%;
+}
+
+/* Shading over the photo, deepest on the left behind the text, plus grain. */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60% 80% at 85% 10%, rgba(227, 189, 99, 0.22), transparent 70%),
-    radial-gradient(50% 60% at 0% 100%, rgba(0, 0, 0, 0.35), transparent 70%);
+    linear-gradient(to right, rgba(20, 12, 6, 0.45), rgba(20, 12, 6, 0.15) 60%, transparent),
+    linear-gradient(to bottom, rgba(20, 12, 6, 0.3), transparent 8rem);
 }
 
 .hero::after {

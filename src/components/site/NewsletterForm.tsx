@@ -10,9 +10,12 @@ const initialState: SubscribeState = { status: "idle", message: "" };
 export function NewsletterForm({
   button = "Subscribe",
   tone = "light",
+  look = "line",
 }: {
   button?: string;
   tone?: "light" | "dark";
+  /** "pill" is the bolder one, for sections that are all about signing up. */
+  look?: "line" | "pill";
 }) {
   const [state, formAction, pending] = useActionState(subscribe, initialState);
   const id = useId();
@@ -26,33 +29,35 @@ export function NewsletterForm({
   }
 
   return (
-    <form action={formAction} className={styles.form} data-tone={tone} noValidate>
+    <form action={formAction} className={styles.form} data-tone={tone} data-look={look} noValidate>
       <label htmlFor={`${id}-email`} className={styles.visuallyHidden}>
         Email address
       </label>
-      <input
-        id={`${id}-email`}
-        name="email"
-        type="email"
-        placeholder="Your email address"
-        autoComplete="email"
-        required
-        className={styles.input}
-        aria-invalid={state.status === "error"}
-        aria-describedby={state.status === "error" ? `${id}-error` : undefined}
-      />
-      {/* Honeypot for bots; hidden from people and assistive tech. */}
-      <input
-        name="company"
-        type="text"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className={styles.honeypot}
-      />
-      <button type="submit" className={styles.button} disabled={pending}>
-        {pending ? "One moment…" : button}
-      </button>
+      <div className={styles.field}>
+        <input
+          id={`${id}-email`}
+          name="email"
+          type="email"
+          placeholder="Your email address"
+          autoComplete="email"
+          required
+          className={styles.input}
+          aria-invalid={state.status === "error"}
+          aria-describedby={state.status === "error" ? `${id}-error` : undefined}
+        />
+        {/* Honeypot for bots; hidden from people and assistive tech. */}
+        <input
+          name="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className={styles.honeypot}
+        />
+        <button type="submit" className={styles.button} disabled={pending}>
+          {pending ? "One moment…" : button}
+        </button>
+      </div>
       {state.status === "error" && (
         <p id={`${id}-error`} className={styles.error} role="alert">
           {state.message}

@@ -1,0 +1,39 @@
+.columns {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  list-style: none;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.list li {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.list li::before {
+  content: "✦";
+  color: var(--mustard);
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { bookingConfig } from "@/config/booking";
 import { blockTime, type BlockState } from "../actions";
 import styles from "../../admin.module.css";
 
@@ -24,7 +25,7 @@ export function BlockTimeForm({ today }: { today: string }) {
         </label>
         <label className={styles.adminField}>
           <span>From</span>
-          <select name="from" defaultValue={9} disabled={allDay}>
+          <select name="from" defaultValue={bookingConfig.openHour} disabled={allDay}>
             {HOURS.slice(0, 24).map((h) => (
               <option key={h.value} value={h.value}>
                 {h.label}
@@ -34,7 +35,7 @@ export function BlockTimeForm({ today }: { today: string }) {
         </label>
         <label className={styles.adminField}>
           <span>Until</span>
-          <select name="to" defaultValue={21} disabled={allDay}>
+          <select name="to" defaultValue={bookingConfig.closeHour} disabled={allDay}>
             {HOURS.slice(1).map((h) => (
               <option key={h.value} value={h.value}>
                 {h.label}

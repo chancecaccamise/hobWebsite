@@ -26,10 +26,22 @@ html {
   height: 100%;
 }
 
+/* Glide to in-page links. Page changes still jump; see data-scroll-behavior in layout.tsx. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+}
+
+/* "hidden" here would make the body its own scroll area and break position: sticky. */
+body {
+  overflow-x: clip;
 }
 
 body {

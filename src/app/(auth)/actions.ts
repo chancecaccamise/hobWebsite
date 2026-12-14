@@ -9,7 +9,7 @@ export type AuthState = {
   message: string;
 };
 
-const MIN_PASSWORD_LENGTH = 8;
+const MIN_PASSWORD_LENGTH = 12;
 
 function readCredentials(formData: FormData) {
   return {

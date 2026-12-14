@@ -1,20 +1,52 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { submitContact, type ContactState } from "@/app/actions";
+import type { ContactTopic } from "@/config/packages";
 import { buttonClass } from "./ButtonLink";
 import styles from "./forms.module.css";
 
-const WHO = ["A photographer", "A brand", "A boudoir client", "Film / video", "Just curious"];
+// What the form opens on for links like /contact?about=bespoke.
+const TOPICS: Record<ContactTopic, { who: string; placeholder: string }> = {
+  elopement: {
+    who: "A couple eloping",
+    placeholder: "Who’s getting hitched, when you’re thinking, how many guests, and what Kiki should wear…",
+  },
+  bespoke: {
+    who: "Someone with a bespoke request",
+    placeholder: "What you’re after, when you’re thinking, how many people, the rooms or looks you love, and your rough budget…",
+  },
+};
+
+const WHO = [
+  "A photographer",
+  "A brand",
+  "A boudoir client",
+  TOPICS.elopement.who,
+  "Film / video",
+  TOPICS.bespoke.who,
+  "Just curious",
+];
 
 const initialState: ContactState = { status: "idle", message: "" };
 
+/** Reads ?about= so package links open the form ready for them. Render inside <Suspense>. */
+export function IdeaFormFromUrl() {
+  const about = useSearchParams().get("about");
+  const topic = about === "elopement" || about === "bespoke" ? about : undefined;
+  // The key starts the form afresh if the link changes while it's open.
+  return <IdeaForm key={topic ?? "any"} topic={topic} />;
+}
+
 // "Tell us your idea": the website contact form. Messages land in the admin
 // inbox, tagged with who's asking (inquiryType).
-export function IdeaForm() {
+export function IdeaForm({ topic }: { topic?: ContactTopic }) {
+  const preset = topic && TOPICS[topic];
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const f = state.fields;
+  const who = f ? f.inquiryType : preset?.who;
 
   if (state.status === "success") {
     return (
@@ -24,7 +56,7 @@ export function IdeaForm() {
         </p>
         <p className={styles.successText}>{state.message}</p>
         <Link href="/packages" className={buttonClass} data-variant="text">
-          Browse the Butt-Ventures →
+          Browse the Ass-Ventures →
         </Link>
       </div>
     );
@@ -41,7 +73,7 @@ export function IdeaForm() {
         <div className={styles.chips}>
           {WHO.map((w) => (
             <label key={w} className={styles.chip}>
-              <input type="radio" name="inquiryType" value={w} defaultChecked={f?.inquiryType === w} />
+              <input type="radio" name="inquiryType" value={w} defaultChecked={who === w} />
               <span>{w}</span>
             </label>
           ))}
@@ -106,7 +138,9 @@ export function IdeaForm() {
             rows={6}
             maxLength={5000}
             required
-            placeholder="The concept, the mood, the outfit you've been saving, links to references…"
+            placeholder={
+              preset?.placeholder ?? "The concept, the mood, the outfit you've been saving, links to references…"
+            }
             defaultValue={f?.message}
             className={`${styles.input} ${styles.textarea}`}
           />

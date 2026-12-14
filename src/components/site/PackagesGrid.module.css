@@ -48,10 +48,15 @@
   color: var(--paper);
 }
 
-.extra[data-kind="limited"] .card {
+.extra .card {
   border-color: var(--oxblood);
   background: var(--oxblood);
   color: var(--paper);
+}
+
+.extra[data-topic="bespoke"] .card {
+  border-color: var(--navy);
+  background: var(--navy);
 }
 
 .cardHead {
@@ -96,18 +101,6 @@
   line-height: 1.05;
 }
 
-.title {
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
-  font-style: italic;
-  color: var(--oxblood);
-}
-
-.tier[data-badge] .title,
-.extra[data-kind="limited"] .title {
-  color: var(--mustard-soft);
-}
-
 .description {
   line-height: 1.55;
   opacity: 0.9;
@@ -138,11 +131,7 @@
   border-top-color: color-mix(in srgb, currentColor 20%, transparent);
 }
 
-.rates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  list-style: none;
+.rate {
   font-family: var(--font-serif);
   font-size: 1.2rem;
 }

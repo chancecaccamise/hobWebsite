@@ -2,6 +2,7 @@ import "server-only";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { toError } from "@/lib/supabase/errors";
+import { createServiceClient } from "@/lib/supabase/service";
 
 export type ContactStatus = "all" | "unread" | "read";
 
@@ -52,8 +53,8 @@ function fromRow(row: Row): ContactSubmission {
 }
 
 export async function addContactSubmission(input: NewContactSubmission) {
-  const supabase = await createClient();
-  const { error } = await supabase.from("contact_submissions").insert({
+  // Visitors have no database access of their own; the server writes for them.
+  const { error } = await createServiceClient().from("contact_submissions").insert({
     name: input.name,
     email: input.email,
     phone: input.phone,

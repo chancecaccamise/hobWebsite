@@ -84,7 +84,7 @@ async function BookingDetail({ params }: Pick<PageProps<"/admin/bookings/[id]">,
             </dd>
           </div>
           <div>
-            <dt>Butt-Venture</dt>
+            <dt>Package</dt>
             <dd>{booking.packageName}</dd>
           </div>
           {booking.heldUntil > booking.endsAt && (

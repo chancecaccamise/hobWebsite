@@ -1,98 +1,131 @@
 import { bookingConfig } from "./booking";
 
-// "Choose Your Butt-Venture" packages. Prices are whole US dollars for one
-// booking block (bookingConfig.blockHours). A null price shows "Pricing soon"
-// on the site, and that package can't be booked online until it has one.
-// Slugs are used in booking links (/book?package=main-cheek) and stored on
-// each booking, so keep them stable once the site is live.
-
-export type Rate = {
-  label?: string;
-  /** Whole dollars, e.g. 450. */
-  price: number | null;
-};
+// "Choose Your Ass-Venture" packages. This is the one place prices are set:
+// checkout keeps the matching Stripe products up to date (see
+// src/lib/stripe-packages.ts). Prices are whole US dollars for one booking
+// block (bookingConfig.blockHours). A null price shows "Pricing soon", and
+// that package can't be paid for online until it has one. Slugs are used in
+// links (/book?package=crescent-moon), in Stripe and on each booking, so keep
+// them stable once the site is live.
 
 export type ShootPackage = {
   slug: string;
-  tier: string;
+  /** Small line above the name. */
+  tier?: string;
   name: string;
-  title: string;
-  description: string;
+  description?: string;
   includes: string[];
-  rates: Rate[];
+  /** The customer picks exactly one of these when booking. */
+  addOns?: string[];
+  /** Whole dollars, e.g. 450. */
+  price: number | null;
   cta: string;
   badge?: string;
-  kind: "package" | "add-on" | "limited";
+  /** False for packages arranged personally: they link to the contact page. */
+  bookOnline: boolean;
+  /** For those: what the contact form opens on (see IdeaForm). */
+  contactTopic?: ContactTopic;
+  /** Shown in place of the price when there isn't a set one. */
+  priceNote?: string;
 };
+
+export type ContactTopic = "elopement" | "bespoke";
 
 export const packages: ShootPackage[] = [
   {
-    slug: "main-cheek",
+    slug: "crescent-moon",
     tier: "★ Start here",
-    name: "The Main Cheek",
-    title: "The Opium Bedroom",
+    name: "The Crescent Moon",
     description:
-      "One room, one legendary bed. The only opium bed in the US available to shoot on.",
-    includes: ["Exclusive use of the Opium Bedroom"],
-    rates: [{ price: null }],
-    cta: "Book The Main Cheek",
-    kind: "package",
+      "We give you the floor and access to three sets. You bring your photographer, style your shoot, and sing the praises of House of Butts.",
+    includes: [],
+    price: 500,
+    cta: "Book The Crescent Moon",
+    bookOnline: true,
   },
   {
     slug: "double-cheek",
     tier: "Show a little more",
     name: "The Double Cheek",
-    title: "Add a Second Room",
-    description:
-      "Everything in The Main Cheek, plus a second bedroom for a whole new mood.",
-    includes: ["Opium Bedroom + your choice of one more bedroom"],
-    rates: [{ price: null }],
-    cta: "Book The Double Cheek",
-    kind: "package",
-  },
-  {
-    slug: "whole-cheek",
-    tier: "Give me it all",
-    name: "The Whole Cheek",
-    title: "All-Inclusive",
-    badge: "Best value",
-    description:
-      "Every bedroom plus the Shipwrecked Tiki Bar + Garden. Change looks, change moods, tell the whole story.",
-    includes: ["All 3 bedrooms + the Tiki Bar & Garden"],
-    rates: [{ price: null }],
-    cta: "Book The Whole Cheek",
-    kind: "package",
-  },
-  {
-    slug: "garden-variety",
-    tier: "Add a booty",
-    name: "The Garden Variety",
-    title: "The Shipwrecked Tiki Bar & Garden Access Only",
-    description: "A standalone booking or an add-on to any package above.",
+    description: "Everything in The Crescent Moon, plus one add-on of your choice:",
     includes: [],
-    rates: [
-      { label: "Standalone", price: null },
-      { label: "Add-on", price: null },
-    ],
-    cta: "Book the Tiki Bar & Garden",
-    kind: "add-on",
+    addOns: ["Hair and makeup", "Creative direction", "Photography and six edited photos"],
+    price: 750,
+    cta: "Book The Double Cheek",
+    bookOnline: true,
   },
   {
-    slug: "renovation-shoot",
-    tier: "Dare I derriere? For a limited time",
-    name: "The Renovation Shoot",
-    title: "Through Spring 2027",
-    description:
-      "While we finish the house, book a shoot in our work-in-progress at a promotional price.",
-    includes: ["Limited availability while renovations continue"],
-    rates: [{ price: null }],
-    cta: "Book the Renovation Shoot",
-    kind: "limited",
+    slug: "full-moon",
+    tier: "Give me it all",
+    name: "The Full Moon",
+    description: "Everything above, plus:",
+    includes: [
+      "Hair and makeup",
+      "Wardrobe",
+      "Styling",
+      "Two outfits",
+      "Three sets",
+      "12 edited photos",
+      "Printed calendar",
+    ],
+    price: 1250,
+    cta: "Book The Full Moon",
+    badge: "Best value",
+    bookOnline: true,
   },
+  {
+    slug: "opium-bed-elopement",
+    name: "Opium Bed Elopements",
+    includes: [
+      "Bespoke ceremony",
+      "Photoshoot",
+      "12 edited photos",
+      "Commemorative calendar",
+      "Framed copy of run-of-ceremony",
+    ],
+    price: 1500,
+    cta: "Plan your elopement",
+    bookOnline: false,
+    contactTopic: "elopement",
+  },
+  {
+    slug: "bespoke",
+    name: "Bespoke Requests",
+    description:
+      "Don’t see your fantasy above? Bring us a half-baked mood board—or nothing at all—and we’ll help you build a set, concept, shot list, story, and more.",
+    includes: [],
+    price: null,
+    priceNote: "Priced to fit your idea",
+    cta: "Tell us what you’re after",
+    bookOnline: false,
+    contactTopic: "bespoke",
+  },
+];
+
+/** What the house offers and asks, shown under the packages. */
+export const houseFacts = [
+  "Historic Savannah duplex",
+  "3 distinct shootable bedrooms, curated period sets & private Tiki Garden",
+  "Full glam/prep area",
+  "4 off-street parking spaces for crew & gear",
+];
+/** Shown with the rules, before booking, and once a booking is made. */
+export const insuranceNote =
+  "Commercial shoots require a Certificate of Insurance (COI) with 1M/2M liability & Additional Insured endorsement. We’ll email you to collect it after you book.";
+export const houseRules = [
+  "Private occupied residence",
+  "Daytime production bookings only (no overnight stays or public walk-ins)",
+  insuranceNote,
 ];
 
 export function findPackage(slug: string | null | undefined) {
   return packages.find((p) => p.slug === slug);
+}
+
+/** Where a package's button goes. */
+export function packageHref(pkg: ShootPackage) {
+  if (pkg.bookOnline) return `/book?package=${pkg.slug}`;
+  return pkg.contactTopic ? `/contact?about=${pkg.contactTopic}` : "/contact";
 }
 
 const dollars = new Intl.NumberFormat("en-US", {
@@ -108,18 +141,13 @@ export function formatPrice(amount: number) {
     : amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
-export function formatRate(rate: Rate) {
-  const price =
-    rate.price === null ? "Pricing soon" : `${formatPrice(rate.price)} · ${bookingConfig.blockHours} hrs`;
-  return rate.label ? `${rate.label}: ${price}` : price;
+/** e.g. "$500 · 2 hrs" */
+export function formatRate(pkg: ShootPackage) {
+  if (pkg.price === null) return pkg.priceNote ?? "Pricing soon";
+  return `${formatPrice(pkg.price)} · ${bookingConfig.blockHours} hrs`;
 }
 
-/**
- * What one online booking of this package costs, in cents, or null if it can't
- * be booked online yet. The Garden Variety's standalone rate applies; its
- * add-on rate is for adding it to another package.
- */
+/** What booking this package costs, in cents, or null if it has no price yet. */
 export function bookingPriceCents(pkg: ShootPackage) {
-  const rate = pkg.rates.find((r) => r.label !== "Add-on");
-  return rate?.price ? Math.round(rate.price * 100) : null;
+  return pkg.price ? Math.round(pkg.price * 100) : null;
 }

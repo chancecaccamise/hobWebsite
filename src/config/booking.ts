@@ -17,8 +17,8 @@ export const bookingConfig = {
 
   /** First possible start, as an hour of the day (24-hour clock). */
   openHour: 9,
-  /** Every booking must end by this hour (24-hour clock). 21 = 9 PM. */
-  closeHour: 21,
+  /** Every booking must end by this hour (24-hour clock). 17 = 5 PM. */
+  closeHour: 17,
 
   /** Days the house takes bookings: 0 = Sunday … 6 = Saturday. */
   openDays: [0, 1, 2, 3, 4, 5, 6],
@@ -44,8 +44,11 @@ export const bookingConfig = {
    * - "payOnline": the customer pays in Stripe Checkout and the booking is
    *   confirmed as soon as payment goes through. Needs the Stripe keys (see
    *   README → Bookings).
+   *
+   * Set with NEXT_PUBLIC_BOOKING_MODE, so checkout can be tested in one place
+   * while another (e.g. the live site) still takes requests.
    */
-  mode: "request" as BookingMode,
+  mode: (process.env.NEXT_PUBLIC_BOOKING_MODE === "payOnline" ? "payOnline" : "request") as BookingMode,
 } as const;
 
 export type BookingMode = "request" | "payOnline";

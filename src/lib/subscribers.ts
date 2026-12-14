@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { toError } from "@/lib/supabase/errors";
+import { createServiceClient } from "@/lib/supabase/service";
 
 export type Subscriber = { id: string; email: string; createdAt: string };
 
@@ -9,8 +10,8 @@ const RANGE_NOT_SATISFIABLE = "PGRST103";
 
 /** Returns false if the email was already subscribed. */
 export async function addSubscriber(email: string): Promise<boolean> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("subscribers").insert({ email });
+  // Visitors have no database access of their own; the server writes for them.
+  const { error } = await createServiceClient().from("subscribers").insert({ email });
 
   if (error?.code === UNIQUE_VIOLATION) return false;
   if (error) throw toError(error);

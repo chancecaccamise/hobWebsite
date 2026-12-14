@@ -104,6 +104,31 @@
   color: var(--ink-soft);
 }
 
+.emptyShop {
+  padding: clamp(2rem, 6vw, 4rem) 0;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The price before a sale. */
+.oldPrice {
+  margin-left: 0.5em;
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
 /* Grid */
 
 .grid {
@@ -299,11 +324,6 @@
   object-fit: cover;
 }
 
-.thumbPlaceholder {
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
-}
-
 .productInfo {
   display: flex;
   flex-direction: column;
@@ -386,6 +406,17 @@
   letter-spacing: 0.04em;
   text-transform: none;
   color: var(--ink);
+}
+
+/* A choice that's out of stock can still be picked, to see what it costs. */
+.goneChip span {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.variantPrice {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
 }
 
 .buyRow {

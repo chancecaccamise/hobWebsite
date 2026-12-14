@@ -2,23 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { NewsletterForm } from "@/components/site/NewsletterForm";
-import { ProductCard, productPrice } from "@/components/site/ProductCard";
-import { ProductGallery } from "@/components/site/ProductGallery";
-import { ProductPurchase } from "@/components/site/ProductPurchase";
+import { ProductCard } from "@/components/site/ProductCard";
+import { ProductView } from "@/components/site/ProductView";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { categoryLabel, findProduct, products, relatedProducts } from "@/config/products";
+import { getShop, relatedProducts } from "@/lib/products";
 import inner from "../../inner.module.css";
 import styles from "@/components/site/Shop.module.css";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+// Products added later are rendered the first time someone visits them.
+export async function generateStaticParams() {
+  const { products } = await getShop();
+  // Next.js needs at least one; this one is a "not found" page.
+  return products.length > 0 ? products.map((p) => ({ slug: p.slug })) : [{ slug: "none-yet" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
-  const product = findProduct((await params).slug);
+  const { slug } = await params;
+  const product = (await getShop()).products.find((p) => p.slug === slug);
   if (!product) return {};
-  return { title: product.name, description: `${product.tagline} ${product.description[0]}` };
+  return {
+    title: product.name,
+    description: [product.tagline, product.description[0]].filter(Boolean).join(" ").slice(0, 300),
+    // The photo shown when the link is shared.
+    openGraph: { title: product.name, images: product.images.slice(0, 1).map((image) => image.src) },
+  };
 }
 
 // The product depends on the URL, so it renders inside Suspense; navigating
@@ -55,9 +62,11 @@ function ProductSkeleton() {
 }
 
 async function ProductDetail({ params }: Pick<PageProps<"/shop/[slug]">, "params">) {
-  const product = findProduct((await params).slug);
+  const { slug } = await params;
+  const { products, settings } = await getShop();
+  const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
-  const related = relatedProducts(product);
+  const related = relatedProducts(products, product);
 
   return (
     <>
@@ -69,66 +78,18 @@ async function ProductDetail({ params }: Pick<PageProps<"/shop/[slug]">, "params
               <li>
                 <Link href="/shop">Shop</Link>
               </li>
-              <li>
-                <Link href={`/shop?category=${product.category}`}>{categoryLabel(product.category)}</Link>
-              </li>
+              {product.category && (
+                <li>
+                  <Link href={`/shop?category=${product.category.slug}`}>{product.category.name}</Link>
+                </li>
+              )}
               <li aria-current="page">{product.name}</li>
             </ol>
           </nav>
         </div>
       </div>
 
-      <section className={styles.productSection}>
-        <div className={inner.container}>
-          <div className={styles.product}>
-            <ProductGallery product={product} />
-
-            <div className={styles.productInfo}>
-              <p className={styles.productCategory}>
-                {categoryLabel(product.category)}
-                {product.badge && !product.soldOut && <span className={styles.productBadge}>{product.badge}</span>}
-                {product.soldOut && <span className={styles.productBadge} data-kind="sold-out">Sold out</span>}
-              </p>
-              <h1 className={styles.productName}>{product.name}</h1>
-              <p className={styles.productPrice}>{productPrice(product)}</p>
-              <p className={styles.productTagline}>{product.tagline}</p>
-              <div className={styles.productDescription}>
-                {product.description.map((para) => (
-                  <p key={para}>{para}</p>
-                ))}
-              </div>
-
-              <ProductPurchase product={product} />
-
-              <div className={styles.notify}>
-                <p>
-                  <strong>Online checkout opens soon.</strong> Join the list and we&rsquo;ll tell you the
-                  moment the shop opens.
-                </p>
-                <NewsletterForm tone="dark" button="Notify me" />
-              </div>
-
-              <div className={styles.accordions}>
-                <details open>
-                  <summary>The details</summary>
-                  <ul>
-                    {product.details.map((detail) => (
-                      <li key={detail}>{detail}</li>
-                    ))}
-                  </ul>
-                </details>
-                <details>
-                  <summary>Shipping &amp; returns</summary>
-                  <p>
-                    Shipping rates and our returns policy will be here when the shop opens. Questions
-                    before then? <Link href="/contact">Get in touch</Link>.
-                  </p>
-                </details>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ProductView product={product} shippingReturns={settings.shippingReturns} />
 
       {related.length > 0 && (
         <section className={`${inner.section} ${inner.sectionAlt}`} aria-labelledby="related-heading">

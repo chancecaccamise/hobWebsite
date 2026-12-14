@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { bookingConfig, payOnline } from "@/config/booking";
 import { BookingForm, BookingFormFromUrl } from "@/components/site/BookingForm";
 import { FormCard } from "@/components/site/FormCard";
+import { HouseList } from "@/components/site/HouseRules";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
 import opiumBedroom from "@/assets/opium-bedroom.jpg";
@@ -12,13 +13,13 @@ import styles from "../inner.module.css";
 export const metadata: Metadata = {
   title: "Book the House",
   description:
-    "Book the House of Butts for your photoshoot, brandshoot, or film. Pick an open time and pay online.",
+    "Book the House of Butts for your photoshoot, brandshoot, or film. Pick a package and an open time.",
 };
 
 export default function BookPage() {
   return (
     <>
-      <PageHero title="Your butt," accent="on the calendar." overlap>
+      <PageHero title="Your butt," accent="on the calendar." tone="navy" overlap>
         {payOnline ? (
           <p>
             Pick a package and an open time, pay securely, and the house is yours. No back-and-forth
@@ -37,7 +38,7 @@ export default function BookPage() {
           <div className={styles.formMain}>
             <FormCard
               title="Reserve your"
-              accent="Butt-Venture."
+              accent="Ass-Venture."
               intro={
                 payOnline
                   ? "Four short steps. Your time is booked the moment you pay."
@@ -105,10 +106,12 @@ export default function BookPage() {
               </ol>
             </div>
 
+            <HouseList list="rules" />
+
             <div>
               <p className={styles.asideLabel}>Not sure yet?</p>
               <p className={styles.muted} style={{ marginTop: "0.75rem" }}>
-                Compare the <Link href="/packages">Butt-Ventures</Link>, or{" "}
+                Compare the <Link href="/packages">Ass-Ventures</Link>, or{" "}
                 <Link href="/contact">tell us your idea</Link> and we&rsquo;ll help you pick the
                 rooms.
               </p>

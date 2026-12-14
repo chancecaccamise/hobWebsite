@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import coverHussar from "@/assets/magazine/cover-hussar.jpg";
+import coverMarch from "@/assets/magazine/cover-march.jpg";
+import coverPirate from "@/assets/magazine/cover-pirate.jpg";
+import march from "@/assets/magazine/march.jpg";
+import logo from "@/assets/magazine/butts-logo-light.png";
+import { BrainBrothelEssay } from "@/components/site/BrainBrothelEssay";
+import { ButtonLink } from "@/components/site/ButtonLink";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { siteConfig } from "@/config/site";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -11,47 +20,106 @@ export const metadata: Metadata = {
     "Butts Magazine: a repository for extraneous history. Uncensored, unbridled stories of Savannah and the world at large.",
 };
 
-// Marks a fact still to come ("TK" in the draft) so it's easy to spot.
-const TK = () => <span className={styles.tk}>TK</span>;
+// Cover explorations from the magazine's art kit.
+const COVERS = [
+  {
+    src: coverHussar,
+    alt: "Butts cover: a bawdy antique print of an axe-wielding soldier riding a phallus-shaped horse",
+  },
+  {
+    src: coverMarch,
+    alt: "Butts cover: an antique print of a crowd of women marching with pikes and a cannon",
+  },
+  {
+    src: coverPirate,
+    alt: "Butts cover: an antique print of a bare-chested woman pirate firing a pistol, with a ship behind her",
+  },
+];
 
 export default function MagazinePage() {
   return (
     <>
       <PageHero
-        title="Butts Magazine"
+        title={
+          <Image
+            src={logo}
+            alt="Butts Magazine"
+            sizes="(min-width: 64rem) 18rem, 13rem"
+            preload
+            className={styles.magazineLogo}
+          />
+        }
         accent="A Repository for Extraneous History"
         tone="navy"
       >
-        <p>Coming soon&hellip; What&rsquo;s a Brain Brothel? We&rsquo;re figuring it out too &ndash; and you can follow along.</p>
+        <p>
+          {!siteConfig.substack && <>Coming soon&hellip; </>}
+          What&rsquo;s a Brain Brothel? We&rsquo;re figuring it out too &ndash; and you can follow
+          along.
+        </p>
+        {siteConfig.substack && (
+          <ButtonLink
+            href={siteConfig.substack}
+            target="_blank"
+            rel="noopener noreferrer"
+            tone="light"
+            className={styles.heroButton}
+          >
+            Read on Substack
+          </ButtonLink>
+        )}
       </PageHero>
+
+      <section className={styles.section} aria-labelledby="statement-heading">
+        <div className={`${styles.container} ${styles.statement}`}>
+          <SectionHeading id="statement-heading" accent="of Interest">
+            Statement
+          </SectionHeading>
+          <div className={styles.prose}>
+            <p>
+              Butts Magazine is, ostensibly, a literary and historical archive for the underrated
+              and undernoted assholes of international history. Butts publishes reports, profiles,
+              essays, and role-playing dispatches covering the hidden and alternative figures of
+              time.
+            </p>
+            <p>
+              In some cases, we may be interested in skeptical glances and satirical fictions about
+              events better known, so long as these accounts reveal rather crude or frenzied
+              information about their respective subjects.
+            </p>
+            <p>
+              Have you a drop that <em>Epic of Gilgamesh</em> was used as a creative spark for a
+              pornographic drama at the baths of Caracalla? We doubt it, but with a few sources
+              this might make a piece well suited for Butts Magazine.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="covers-heading">
+        <div className={styles.container}>
+          <SectionHeading id="covers-heading" accent="by its cover.">
+            Judge a Butt
+          </SectionHeading>
+          <ul className={styles.covers}>
+            {COVERS.map((cover) => (
+              <li key={cover.alt}>
+                <Photo
+                  src={cover.src}
+                  label={cover.alt}
+                  ratio="408 / 530"
+                  sizes="(min-width: 48rem) 22rem, 85vw"
+                  className={styles.cover}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className={styles.section}>
         <div className={`${styles.container} ${styles.split}`}>
-          <div className={styles.prose}>
-            <p>
-              We&rsquo;re not a brothel, but our unique art and antique-filled sets draw from the
-              design and luxury of infamous Parisian and Shanghainese brothels such as Le Chabanais
-              and <TK />. Savannah also had her share of brothels, opium dens, underbellies, and{" "}
-              <TK />. We&rsquo;ve been working hard to furnish the kinds of histories that are
-              often flattened in state and donor-funded museums.
-            </p>
-            <p>
-              We&rsquo;ve already uncovered stories, societies, and schemes of survival that may
-              change your idea of how Savannah was one hundred years ago.
-            </p>
-            <blockquote className={styles.pullQuote}>
-              Though our branding may be crass, our curation is anything butt.
-            </blockquote>
-            <p>
-              As you abandon your inhibitions and bare yourself for your creative project, our
-              exhibits invite you to disrobe your preconceptions and don your curiosity.
-            </p>
-            <p>
-              Discover yourself and Savannah history as both deserve &ndash; uncensored,
-              unbridled, and unflattened to fit into the narratives that have long-stifled a
-              full-frontal of Savannah and the world at large.
-            </p>
-          </div>
+          <BrainBrothelEssay />
 
           <aside className={styles.aside}>
             <Photo label="An artifact from the Butts archive" tone="oxblood" ratio="4 / 5" />
@@ -59,14 +127,16 @@ export default function MagazinePage() {
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="tours-heading">
-        <div className={`${styles.container} ${styles.narrow}`}>
-          <SectionHeading id="tours-heading" accent="about our history tours.">
-            Be the first to know
-          </SectionHeading>
-          <div style={{ marginTop: "2.5rem" }}>
-            <NewsletterForm tone="dark" button="Sign me up" />
+      {/* History tours signup, led by the marching women from the cover. */}
+      <section className={styles.tours} aria-labelledby="tours-heading">
+        <div className={`${styles.container} ${styles.toursGrid}`}>
+          <div className={styles.toursText}>
+            <h2 id="tours-heading" className={styles.toursTitle}>
+              Be the first to know <em>about our history tours.</em>
+            </h2>
+            <NewsletterForm tone="dark" look="pill" button="Sign me up" />
           </div>
+          <Image src={march} alt="" sizes="(min-width: 56rem) 34rem, 100vw" className={styles.toursMarch} />
         </div>
       </section>
     </>

@@ -143,6 +143,8 @@ export async function submitContact(
 
 export type BookingFields = {
   package: string;
+  /** For packages with a choice of add-on. */
+  addOn: string;
   startsAt: string;
   shootType: string;
   groupSize: string;
@@ -179,6 +181,7 @@ export async function submitBooking(
   const field = (name: string) => String(formData.get(name) ?? "").trim();
   const fields: BookingFields = {
     package: field("package"),
+    addOn: field("addOn"),
     startsAt: field("startsAt"),
     shootType: field("shootType"),
     groupSize: field("groupSize"),
@@ -199,7 +202,9 @@ export async function submitBooking(
   if (formData.get("company")) return fail("Something went wrong. Please try again.");
 
   const chosen = findPackage(fields.package);
-  if (!chosen) return fail("Please choose a package.", "package");
+  if (!chosen?.bookOnline) return fail("Please choose a package.", "package");
+  const addOn = chosen.addOns?.find((a) => a === fields.addOn);
+  if (chosen.addOns && !addOn) return fail(`Please pick your add-on for ${chosen.name}.`, "addOn");
   const amountCents = bookingPriceCents(chosen);
   if (payOnline && !amountCents) {
     return fail(
@@ -228,7 +233,8 @@ export async function submitBooking(
 
   const booking = {
     packageSlug: chosen.slug,
-    packageName: chosen.name,
+    // The add-on is part of the name, so it shows everywhere the booking does.
+    packageName: addOn ? `${chosen.name} + ${addOn}` : chosen.name,
     startsAt,
     endsAt,
     name: fields.name,
@@ -274,7 +280,7 @@ export async function submitBooking(
 
   let checkoutUrl: string | null;
   try {
-    checkoutUrl = await createCheckout({ ...booking, amountCents }, origin);
+    checkoutUrl = await createCheckout({ ...booking, amountCents }, chosen, origin);
   } catch (err) {
     console.error("Failed to start booking checkout", err);
     return fail("We couldn't open checkout. Please try again in a moment.");

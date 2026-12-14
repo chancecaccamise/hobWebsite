@@ -1,41 +1,62 @@
 "use client";
 
 import { useState } from "react";
-import type { Product } from "@/config/products";
+import { formatCents, type Product } from "@/lib/product-types";
 import forms from "./forms.module.css";
 import styles from "./Shop.module.css";
 
 const MAX_QUANTITY = 10;
 
-// Option, quantity and the add-to-cart button. Checkout isn't connected yet
-// (products will come from Stripe), so the button is a placeholder.
-export function ProductPurchase({ product }: { product: Product }) {
-  const [option, setOption] = useState(product.option?.values[0] ?? "");
+// Options, quantity and the add-to-cart button. Checkout isn't connected yet,
+// so the button is a placeholder. The chosen variant is what it will sell.
+export function ProductPurchase({ product }: { product: Pick<Product, "options" | "variants" | "priceVaries" | "soldOut"> }) {
+  const { options, variants, soldOut } = product;
+  // Start on something that can be bought.
+  const [chosen, setChosen] = useState(() => (variants.find((v) => !v.soldOut) ?? variants[0])?.values ?? []);
   const [quantity, setQuantity] = useState(1);
+  const variant = variants.find((v) => v.values.every((value, i) => value === chosen[i]));
+  const unavailable = !variant || variant.soldOut;
+
+  const withChoice = (index: number, value: string) => chosen.map((v, i) => (i === index ? value : v));
+  const isSoldOut = (values: string[]) =>
+    variants.find((v) => v.values.every((value, i) => value === values[i]))?.soldOut ?? true;
 
   return (
     <div className={styles.purchase}>
-      {product.option && (
-        <fieldset className={styles.optionGroup}>
+      {options.map((option, i) => (
+        <fieldset key={option.name} className={styles.optionGroup}>
           <legend className={forms.label}>
-            {product.option.name}: <span className={styles.optionValue}>{option}</span>
+            {option.name}: <span className={styles.optionValue}>{chosen[i]}</span>
           </legend>
           <div className={forms.chips}>
-            {product.option.values.map((value) => (
-              <label key={value} className={forms.chip}>
-                <input
-                  type="radio"
-                  name="option"
-                  value={value}
-                  checked={option === value}
-                  onChange={() => setOption(value)}
-                  disabled={product.soldOut}
-                />
-                <span>{value}</span>
-              </label>
-            ))}
+            {option.values.map((value) => {
+              const gone = isSoldOut(withChoice(i, value));
+              return (
+                <label key={value} className={`${forms.chip} ${gone ? styles.goneChip : ""}`}>
+                  <input
+                    type="radio"
+                    name={`option-${i}`}
+                    value={value}
+                    checked={chosen[i] === value}
+                    onChange={() => setChosen(withChoice(i, value))}
+                    disabled={soldOut}
+                  />
+                  <span>
+                    {value}
+                    {gone && <span className={styles.srOnly}> (sold out)</span>}
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </fieldset>
+      ))}
+
+      {product.priceVaries && variant && (
+        <p className={styles.variantPrice} aria-live="polite">
+          {formatCents(variant.priceCents)}
+          {variant.compareAtCents && <s className={styles.oldPrice}>{formatCents(variant.compareAtCents)}</s>}
+        </p>
       )}
 
       <div className={styles.buyRow}>
@@ -43,7 +64,7 @@ export function ProductPurchase({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            disabled={quantity <= 1 || product.soldOut}
+            disabled={quantity <= 1 || unavailable}
             aria-label="One fewer"
           >
             −
@@ -52,15 +73,15 @@ export function ProductPurchase({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
-            disabled={quantity >= MAX_QUANTITY || product.soldOut}
+            disabled={quantity >= MAX_QUANTITY || unavailable}
             aria-label="One more"
           >
             +
           </button>
         </div>
         <button type="button" className={styles.addToCart} disabled>
-          {product.soldOut ? "Sold out" : "Add to cart"}
-          {!product.soldOut && <span className={styles.soon}>Coming soon</span>}
+          {unavailable ? "Sold out" : "Add to cart"}
+          {!unavailable && <span className={styles.soon}>Coming soon</span>}
         </button>
       </div>
     </div>

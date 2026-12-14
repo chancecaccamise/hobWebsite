@@ -317,8 +317,13 @@
   cursor: pointer;
 }
 
-.iconButton:hover {
+.iconButton:hover:not(:disabled) {
   background: var(--admin-bg);
+}
+
+.iconButton:disabled {
+  cursor: default;
+  opacity: 0.3;
 }
 
 .outlineButton:focus-visible,

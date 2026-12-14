@@ -81,7 +81,7 @@ async function Bookings({ searchParams }: Pick<PageProps<"/admin/bookings">, "se
                 <tr>
                   <th scope="col">When</th>
                   <th scope="col">Customer</th>
-                  <th scope="col">Butt-Venture</th>
+                  <th scope="col">Package</th>
                   <th scope="col">Amount</th>
                   <th scope="col">Status</th>
                   <th scope="col">{filter.value === "unpaid" ? "Started" : "Requested"}</th>

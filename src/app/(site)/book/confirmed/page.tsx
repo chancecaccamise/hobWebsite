@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ButtonLink } from "@/components/site/ButtonLink";
 import { FormCard } from "@/components/site/FormCard";
 import { PageHero } from "@/components/site/PageHero";
+import { insuranceNote } from "@/config/packages";
 import { formatBlock, formatDay, zoneName } from "@/lib/booking-time";
 import { confirmCheckoutSession, formatAmount } from "@/lib/bookings";
 import styles from "../../inner.module.css";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export default function BookingConfirmedPage({ searchParams }: PageProps<"/book/confirmed">) {
   return (
     <>
-      <PageHero title="Thank you," accent="darling." overlap>
+      <PageHero title="Thank you," accent="darling." tone="navy" overlap>
         <p>Here are the details of your booking.</p>
       </PageHero>
 
@@ -87,7 +88,7 @@ async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">,
     >
       <dl className={styles.details}>
         <div className={styles.detail}>
-          <dt>Butt-Venture</dt>
+          <dt>Ass-Venture</dt>
           <dd>{booking.packageName}</dd>
         </div>
         <div className={styles.detail}>
@@ -106,6 +107,9 @@ async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">,
         </div>
       </dl>
       <p className={styles.muted} style={{ marginTop: "1.5rem" }}>
+        {insuranceNote}
+      </p>
+      <p className={styles.muted} style={{ marginTop: "1rem" }}>
         Need to change something? <Link href="/contact">Tell us</Link> and we&rsquo;ll sort it out.
       </p>
       <div style={{ marginTop: "2rem" }}>

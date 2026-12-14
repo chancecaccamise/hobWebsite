@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { FormCard } from "@/components/site/FormCard";
-import { IdeaForm } from "@/components/site/IdeaForm";
+import { IdeaForm, IdeaFormFromUrl } from "@/components/site/IdeaForm";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
 import { site, siteConfig, type SocialNetwork } from "@/config/site";
@@ -35,7 +36,7 @@ export default function ContactPage() {
     <>
       <PageHero title="Photographer with" accent="a wild idea?" tone="oxblood" overlap>
         <p>
-          Our live-in models have flexible schedules and morals. Brands, boudoir clients and the
+          Our live-in models have flexible schedules, limbs, and morals. Brands, boudoir clients and the
           merely curious are welcome too.
         </p>
       </PageHero>
@@ -46,9 +47,12 @@ export default function ContactPage() {
             <FormCard
               title="Pull up a chair,"
               accent="tell us everything."
-              intro="Concepts, collaborations, brand shoots or a question about the house. The stranger the idea, the better."
+              intro="Concepts, collaborations, brand shoots, elopements or a question about the house. The stranger the idea, the better."
             >
-              <IdeaForm />
+              {/* Elopement links preselect who's asking, only known at request time. */}
+              <Suspense fallback={<IdeaForm />}>
+                <IdeaFormFromUrl />
+              </Suspense>
             </FormCard>
           </div>
 

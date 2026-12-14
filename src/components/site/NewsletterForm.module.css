@@ -1,18 +1,18 @@
 .form {
   --nf-ink: var(--paper);
-  --nf-line: var(--rule-light);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
   width: 100%;
   max-width: 30rem;
-  border-bottom: 1px solid var(--nf-ink);
   color: var(--nf-ink);
+}
+
+.field {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--nf-ink);
 }
 
 .form[data-tone="dark"] {
   --nf-ink: var(--ink);
-  --nf-line: var(--rule);
 }
 
 .input {
@@ -36,7 +36,7 @@
   outline: none;
 }
 
-.form:focus-within {
+.field:focus-within {
   border-bottom-color: var(--mustard);
 }
 
@@ -63,7 +63,6 @@
 }
 
 .error {
-  flex-basis: 100%;
   padding: 0.6rem 0;
   font-size: 0.85rem;
   color: #f0a3a3;
@@ -71,6 +70,55 @@
 
 .form[data-tone="dark"] .error {
   color: var(--oxblood);
+}
+
+/* Pill: a filled field with the button inside it, like the site's buttons. */
+
+.form[data-look="pill"] .field {
+  padding: 0.35rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  color: var(--ink);
+}
+
+.form[data-look="pill"] .field:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* The dark outline wouldn't show on a dark section. */
+.form[data-look="pill"][data-tone="light"] .field:focus-within {
+  outline-color: var(--mustard);
+}
+
+.form[data-look="pill"] .input {
+  height: 3rem;
+  padding: 0 0.5rem 0 1.25rem;
+}
+
+.form[data-look="pill"] .button {
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.form[data-look="pill"] .button:hover:not(:disabled) {
+  background: var(--oxblood);
+}
+
+.form[data-look="pill"] .error {
+  padding-left: 1.6rem;
+}
+
+@media (max-width: 26rem) {
+  .form[data-look="pill"] .button {
+    padding: 0 1.1rem;
+    letter-spacing: 0.1em;
+  }
 }
 
 .success {

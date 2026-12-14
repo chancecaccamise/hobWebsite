@@ -248,6 +248,98 @@
   color: var(--ink-soft);
 }
 
+/* Butts Magazine */
+
+.magazineLogo {
+  align-self: flex-start;
+  width: clamp(11rem, 22vw, 18rem);
+  height: auto;
+  margin-bottom: 2rem;
+}
+
+.heroButton {
+  margin-top: 2rem;
+}
+
+.statement {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* The cover files are small, so they're capped at 22rem to stay crisp. */
+.covers {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem);
+  justify-content: center;
+  gap: 2.5rem;
+  margin-top: 3.5rem;
+  list-style: none;
+}
+
+.cover {
+  box-shadow: 0 24px 40px -22px rgba(28, 20, 13, 0.55);
+}
+
+/* History tours signup: the crowd from the cover marches along the bottom. */
+
+.tours {
+  overflow: hidden;
+  border-top: 1px solid var(--ink);
+  background: var(--mustard);
+  color: var(--ink);
+}
+
+.toursGrid {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2.75rem;
+}
+
+.toursText {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.toursTitle {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.toursTitle em {
+  color: var(--oxblood);
+}
+
+/* Multiply drops the print's white paper, so the band's gold shows through. */
+.toursMarch {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  margin-inline: auto;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+@media (min-width: 56rem) {
+  .toursGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    padding-top: 2.5rem;
+  }
+
+  .toursText {
+    align-self: center;
+    padding-bottom: 2.5rem;
+  }
+}
+
 /* Long-form copy (magazine page) */
 
 .prose {
@@ -266,17 +358,6 @@
   font-size: 4.2em;
   line-height: 0.8;
   color: var(--oxblood);
-}
-
-/* Editor's placeholder for facts still to come. */
-.tk {
-  padding: 0 0.3em;
-  border-radius: 2px;
-  background: var(--mustard-soft);
-  color: var(--ink);
-  font-size: 0.8em;
-  font-weight: 600;
-  letter-spacing: 0.08em;
 }
 
 .pullQuote {
@@ -322,7 +403,20 @@
   margin-top: 2.5rem;
 }
 
+@media (min-width: 48rem) {
+  .covers {
+    grid-template-columns: repeat(3, minmax(0, 22rem));
+    justify-content: space-between;
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+}
+
 @media (min-width: 64rem) {
+  .statement {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
   .formLayout {
     grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
     gap: clamp(3rem, 5vw, 5rem);

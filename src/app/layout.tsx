@@ -12,6 +12,7 @@ const serifFont = Fraunces({
 const bodyFont = DM_Sans({
   variable: "--font-body",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -28,7 +29,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serifFont.variable} ${bodyFont.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${serifFont.variable} ${bodyFont.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

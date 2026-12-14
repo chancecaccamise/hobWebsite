@@ -5,7 +5,7 @@ import styles from "./PhotoStrip.module.css";
 
 // A horizontally scrolling strip of photos with previous/next arrows and a
 // progress rule. Pass the <li> items as children. Touch and trackpad scrolling
-// still work; the arrows page through by however many photos fit on screen.
+// still work; the arrows move most of a screen at a time and snap to a photo.
 export function PhotoStrip({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
   const stripRef = useRef<HTMLUListElement>(null);
@@ -37,13 +37,9 @@ export function PhotoStrip({ label, children }: { label: string; children: React
 
   const scroll = (direction: 1 | -1) => {
     const el = stripRef.current;
-    const first = el?.firstElementChild as HTMLElement | null;
-    if (!el || !first) return;
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    const card = first.offsetWidth + gap;
-    const perView = Math.max(1, Math.floor((el.clientWidth + gap) / card) - 1);
+    if (!el) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: direction * card * perView, behavior: reduceMotion ? "auto" : "smooth" });
+    el.scrollBy({ left: direction * el.clientWidth * 0.75, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   return (

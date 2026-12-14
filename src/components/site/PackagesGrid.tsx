@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { formatRate, packages, type ShootPackage } from "@/config/packages";
+import { formatRate, packageHref, packages, type ShootPackage } from "@/config/packages";
 import styles from "./PackagesGrid.module.css";
 
-// "Choose Your Butt-Venture": the three tiers side by side, then the add-on and
-// the limited-time renovation shoot underneath.
+// "Choose Your Ass-Venture": the tiers side by side, then anything arranged
+// personally underneath.
 export function PackagesGrid() {
-  const tiers = packages.filter((p) => p.kind === "package");
-  const extras = packages.filter((p) => p.kind !== "package");
+  const tiers = packages.filter((p) => p.bookOnline);
+  const extras = packages.filter((p) => !p.bookOnline);
 
   return (
     <div className={styles.grid}>
@@ -19,7 +19,7 @@ export function PackagesGrid() {
       </ol>
       <div className={styles.extras}>
         {extras.map((p) => (
-          <div key={p.slug} id={p.slug} className={styles.extra} data-kind={p.kind}>
+          <div key={p.slug} id={p.slug} className={styles.extra} data-topic={p.contactTopic}>
             <PackageCard pkg={p} />
           </div>
         ))}
@@ -29,32 +29,30 @@ export function PackagesGrid() {
 }
 
 function PackageCard({ pkg, index }: { pkg: ShootPackage; index?: number }) {
+  const listed = pkg.addOns ?? pkg.includes;
   return (
     <article className={styles.card}>
-      <header className={styles.cardHead}>
-        <p className={styles.tierLabel}>
-          {index && <span className={styles.index}>0{index}</span>}
-          {pkg.tier}
-        </p>
-        {pkg.badge && <span className={styles.badge}>{pkg.badge}</span>}
-      </header>
+      {(pkg.tier || pkg.badge) && (
+        <header className={styles.cardHead}>
+          <p className={styles.tierLabel}>
+            {index && <span className={styles.index}>0{index}</span>}
+            {pkg.tier}
+          </p>
+          {pkg.badge && <span className={styles.badge}>{pkg.badge}</span>}
+        </header>
+      )}
       <h3 className={styles.name}>{pkg.name}</h3>
-      <p className={styles.title}>{pkg.title}</p>
-      <p className={styles.description}>{pkg.description}</p>
-      {pkg.includes.length > 0 && (
+      {pkg.description && <p className={styles.description}>{pkg.description}</p>}
+      {listed.length > 0 && (
         <ul className={styles.includes}>
-          {pkg.includes.map((item) => (
+          {listed.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       )}
       <div className={styles.foot}>
-        <ul className={styles.rates}>
-          {pkg.rates.map((rate) => (
-            <li key={rate.label ?? "rate"}>{formatRate(rate)}</li>
-          ))}
-        </ul>
-        <Link href={`/book?package=${pkg.slug}`} className={styles.book}>
+        <p className={styles.rate}>{formatRate(pkg)}</p>
+        <Link href={packageHref(pkg)} className={styles.book}>
           {pkg.cta} <span aria-hidden="true">→</span>
         </Link>
       </div>

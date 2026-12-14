@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { categories, products, type ProductCategory } from "@/config/products";
+import type { ProductCategory, ProductSummary } from "@/lib/product-types";
 import { ProductCard } from "./ProductCard";
 import styles from "./Shop.module.css";
 
@@ -13,57 +13,64 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: "price-desc", label: "Price: high to low" },
 ];
 
-const isCategory = (value: string | null): value is ProductCategory =>
-  categories.some((c) => c.value === value);
+type Props = { products: ProductSummary[]; categories: ProductCategory[] };
 
 /** Reads ?category= so links like /shop?category=prints open filtered. Render inside <Suspense>. */
-export function ShopCatalogFromUrl() {
-  const value = useSearchParams().get("category");
-  return <ShopCatalog initialCategory={isCategory(value) ? value : "all"} />;
+export function ShopCatalogFromUrl(props: Props) {
+  return <ShopCatalog {...props} initialCategory={useSearchParams().get("category")} />;
 }
 
 // The product grid with category filters and sorting. Filtering happens in
 // the browser; the category is kept in the URL so it can be shared.
-export function ShopCatalog({ initialCategory = "all" }: { initialCategory?: ProductCategory | "all" }) {
+// `category` is a category's slug, or null for everything.
+export function ShopCatalog({ products, categories, initialCategory = null }: Props & { initialCategory?: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [category, setCategory] = useState(initialCategory);
+  const [chosen, setChosen] = useState(initialCategory);
   const [sort, setSort] = useState<Sort>("featured");
 
-  const choose = (value: ProductCategory | "all") => {
-    setCategory(value);
-    router.replace(value === "all" ? pathname : `${pathname}?category=${value}`, { scroll: false });
+  const inCategory = (slug: string) => products.filter((p) => p.category?.slug === slug);
+  const tabs = [
+    { value: null, label: "All", count: products.length },
+    ...categories
+      .map((c) => ({ value: c.slug, label: c.name, count: inCategory(c.slug).length }))
+      .filter((tab) => tab.count > 0),
+  ];
+  // Links to a category that's gone or empty show everything.
+  const category = tabs.some((tab) => tab.value === chosen) ? chosen : null;
+
+  const choose = (value: string | null) => {
+    setChosen(value);
+    router.replace(value === null ? pathname : `${pathname}?category=${encodeURIComponent(value)}`, { scroll: false });
   };
 
-  const shown = products.filter((p) => category === "all" || p.category === category);
+  const shown = category === null ? [...products] : inCategory(category);
   if (sort !== "featured") {
     // Unpriced products go last either way.
-    const price = (p: (typeof products)[number]) => p.price ?? (sort === "price-asc" ? Infinity : -Infinity);
+    const price = (p: ProductSummary) => p.priceCents ?? (sort === "price-asc" ? Infinity : -Infinity);
     shown.sort((a, b) => (sort === "price-asc" ? price(a) - price(b) : price(b) - price(a)));
   }
 
-  const tabs = [{ value: "all" as const, label: "All" }, ...categories];
+  if (products.length === 0) {
+    return <p className={styles.emptyShop}>The shelves are bare right now. Check back soon.</p>;
+  }
 
   return (
     <div className={styles.catalog}>
       <div className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="Filter by category">
-          {tabs.map((tab) => {
-            const count =
-              tab.value === "all" ? products.length : products.filter((p) => p.category === tab.value).length;
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                className={styles.filter}
-                aria-pressed={category === tab.value}
-                onClick={() => choose(tab.value)}
-              >
-                {tab.label}
-                <span className={styles.filterCount}>{count}</span>
-              </button>
-            );
-          })}
+          {tabs.map((tab) => (
+            <button
+              key={tab.value ?? "all"}
+              type="button"
+              className={styles.filter}
+              aria-pressed={category === tab.value}
+              onClick={() => choose(tab.value)}
+            >
+              {tab.label}
+              <span className={styles.filterCount}>{tab.count}</span>
+            </button>
+          ))}
         </div>
         <label className={styles.sort}>
           <span>Sort</span>

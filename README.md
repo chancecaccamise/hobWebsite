@@ -9,20 +9,21 @@ The site lives in [`src/app/(site)/`](src/app/(site)/), sharing a header and foo
 | Route | Page |
 | --- | --- |
 | `/` | Home: hero, intro, the four shoot types, photographers, packages, Butts Magazine teaser |
-| `/packages` | Choose Your Butt-Venture: every package plus the spaces |
+| `/packages` | Choose Your Ass-Venture: every package, the house rules and the spaces |
 | `/book` | Book and pay: package, an open time on the calendar, details, then Stripe Checkout. `?package=<slug>` preselects a package |
 | `/book/confirmed` | Where Stripe sends customers after paying |
 | `/shop` | Merch: product grid with category filters (`?category=calendars`) and sorting |
 | `/shop/<slug>` | A product: gallery, price, options, details, and "We also think you'd like" |
-| `/magazine` | Butts Magazine / Brain Brothel statement and history-tour signup |
+| `/magazine` | Butts Magazine: statement of interest, covers, Brain Brothel essay and history-tour signup |
 | `/contact` | "Tell us your idea" form |
 
-- **Packages and prices:** [`src/config/packages.ts`](src/config/packages.ts). Prices are whole dollars for one booking block. A `null` price shows "Pricing soon" and that package can't be booked online. Slugs are used in booking links and stored on bookings, so keep them stable.
-- **Shop products:** [`src/config/products.ts`](src/config/products.ts). These are placeholders (names, prices and copy) until the products come from Stripe; each product's `slug` is its URL and will match its Stripe product. Add photos by importing them into a product's `images`. Checkout isn't connected yet, so **Add to cart** shows "Coming soon" and visitors can join the list instead.
+- **Packages and prices:** [`src/config/packages.ts`](src/config/packages.ts), in whole dollars for one booking block. This is the only place to change a price: checkout creates or updates the matching Stripe product (`hob_<slug>`) itself, in test and live mode. A `null` price shows "Pricing soon" and can't be paid for online. `addOns` makes the customer pick one when booking. `bookOnline: false` (elopements, bespoke requests) links to the contact page instead, with the form set up for its `contactTopic`. Slugs are used in links, in Stripe and on bookings, so keep them stable. The house rules are in the same file.
+- **Shop:** products, photos, prices, categories and the shop page wording are all edited in the admin dashboard. See [Shop](#shop) below.
 - **Booking hours:** [`src/config/booking.ts`](src/config/booking.ts): block length (2 hours), cleanup time after each booking (2 hours), opening hours, open days, notice needed and how far ahead the calendar goes.
 - **Navigation, tagline, location:** `site` in [`src/config/site.ts`](src/config/site.ts).
 - **Logo:** artwork from the logo deck (option 3 lettering, option 7 heart) in [`src/assets/brand/`](src/assets/brand/), rendered by [`Wordmark`](src/components/site/Wordmark.tsx). Each comes in `light` (for dark backgrounds) and `dark` ink.
 - **Photos:** every image slot is a [`Photo`](src/components/site/Photo.tsx) that shows a labelled placeholder until it gets a `src`. To add a real photo, put it in `src/assets/`, import it, and pass it as `src`; the label says which shot belongs there.
+- **Butts Magazine:** logo and covers from the art kit are in [`src/assets/magazine/`](src/assets/magazine/). When the Substack is live, put its URL in `siteConfig.substack` in [`src/config/site.ts`](src/config/site.ts): **Read on Substack** buttons appear on `/magazine` and the home page, and "Coming soon" goes away.
 - **Bookings:** see [Bookings](#bookings) below.
 - **Signups:** the newsletter forms (footer, home page, magazine page) save to the `subscribers` table.
 
@@ -47,7 +48,8 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Configuration
 
 - **Site name, description, social links, admin time zone:** `siteConfig` in [`src/config/site.ts`](src/config/site.ts). Social links with an empty `href` are hidden.
-- **Hero photo:** [`src/assets/hero.jpg`](src/assets/hero.jpg). Replace the file (same name) to change it; the darkening overlay lives in [`src/app/(site)/home.module.css`](src/app/(site)/home.module.css).
+- **Home page photos:** in [`src/assets/home/`](src/assets/home/), listed with their descriptions at the top of [`src/app/(site)/page.tsx`](src/app/(site)/page.tsx). The hero is `tiki-crew.jpg`.
+- **House rules and legal notice:** the footer on every page reads them from [`src/config/house-rules.ts`](src/config/house-rules.ts).
 
 ## Supabase
 
@@ -55,7 +57,7 @@ Email signups and admin accounts live in [Supabase](https://supabase.com). Set `
 
 One-time setup in the Supabase dashboard:
 
-1. **Database:** open the SQL Editor and run each file in [`supabase/migrations/`](supabase/migrations/) in order (oldest first). They create the `subscribers`, `admins`, `contact_submissions`, `bookings` and `blocked_times` tables and their row-level security policies.
+1. **Database:** open the SQL Editor and run each file in [`supabase/migrations/`](supabase/migrations/) in order (oldest first). They create the tables for signups, admins, messages, bookings and the shop, their row-level security policies, and the storage bucket for product photos.
 2. **Auth URLs:** under Authentication → URL Configuration, set the Site URL to the production domain and add `http://localhost:3000/**` and `https://<your-domain>/**` to Redirect URLs, so confirmation emails link back to the right place.
 
 ## Forms
@@ -73,6 +75,9 @@ Only accounts you've granted access can see the dashboard:
 - `/admin`: totals, requests to review, the next bookings, and the latest signups and messages. **View website** in the sidebar opens the site.
 - `/admin/bookings`: requests to approve or decline, then upcoming, past, declined and cancelled bookings. Open one to approve or decline it, email the customer, mark it paid, see the payment in Stripe, or cancel it (with an optional full refund).
 - `/admin/bookings/blocked`: block off days or hours so they can't be booked.
+- `/admin/products`: the shop's products. Add, edit, duplicate, reorder, hide or delete them.
+- `/admin/products/categories`: the filters at the top of the shop.
+- `/admin/products/shop-page`: the shop's heading and intro, and the shipping & returns text shown on every product.
 - `/admin/email-list`: every email signup
 - `/admin/contact`: contact form messages, filterable by read status. Opening a message marks it read; messages can be marked unread or deleted.
 
@@ -88,13 +93,22 @@ Only accounts you've granted access can see the dashboard:
 
 Accounts without a row in `admins` see a "waiting for access" screen and can't read any data. To remove access, delete the person's row from `admins`.
 
+Adding an admin gives them everything in the dashboard, including refunds and customer details, so only add people who need it.
+
+**Keeping it secure**
+
+- Run [`20261215000000_least_privilege.sql`](supabase/migrations/20261215000000_least_privilege.sql) once this version of the website is live. Visitors then have no database access at all; the signup and contact forms save through the server with `SUPABASE_SECRET_KEY`.
+- In Supabase → Authentication, turn off new signups once every admin has an account, and set the minimum password length to 12.
+- Login cookies can't be read by scripts, and other sites can't frame ours (see `next.config.ts`).
+- Any new Server Action or lib function that changes data has to call `requireAdmin()`, and any new table needs row-level security with an `is_admin()` policy.
+
 Access is enforced in three places: [`src/proxy.ts`](src/proxy.ts) redirects signed-out visitors, [`src/lib/auth.ts`](src/lib/auth.ts) checks admin status before rendering, and the database policies refuse to return rows to anyone else.
 
 ## Project structure
 
 ```
 src/
-  assets/hero.jpg       Opium bed photo (home page hero)
+  assets/home/          Home page photos
   assets/brand/         Logo artwork
   app/
     layout.tsx          Fonts, metadata
@@ -112,20 +126,40 @@ src/
   lib/
     auth.ts             Admin session checks
     contact.ts          Contact form storage
+    products.ts         Shop storage: public reads, admin changes, photos
+    product-input.ts    Checks what the product form sends
+    product-types.ts    Shop types, limits and price formatting
     subscribers.ts      Signup storage
     supabase/           Supabase clients for server code and the proxy
   proxy.ts              Refreshes sessions, guards /admin
 supabase/migrations/    Database schema
 ```
 
+## Shop
+
+Admins run the shop from **Admin → Shop**, and changes show on the website as soon as they're saved. Online checkout isn't connected yet, so **Add to cart** shows "Coming soon" and visitors can join the list instead.
+
+**Setup:** run [`20261214000000_shop.sql`](supabase/migrations/20261214000000_shop.sql) in the Supabase SQL Editor. It creates the tables, the `product-images` storage bucket, and the ten placeholder products the shop was designed with. The website needs `SUPABASE_SECRET_KEY` to read products (see [Bookings](#bookings)). Until the migration has run, the shop shows as empty.
+
+How it works:
+
+- **Status:** only **Active** products show in the shop. **Draft** and **Archived** ones are visible to admins only; **Preview** shows how a saved product will look.
+- **Options and variants:** a product can have up to three options (Size, Color, …). Every combination is a variant with its own price, original price, stock and SKU. A product without options has one variant.
+- **Price:** an empty price shows "Price soon". An original price higher than the price shows crossed out, with a Sale badge if the product has no other badge.
+- **Stock:** empty means it isn't counted; 0 shows "Sold out". Stock counts and SKUs are never sent to visitors. Nothing lowers stock automatically until checkout exists.
+- **Photos:** shrunk in the browser to 2400 px, which also removes location data, then uploaded straight to Supabase Storage. Photos no product uses any more are deleted when a product is saved or deleted.
+- **Two admins at once:** saving over someone else's newer changes is refused with a message, instead of losing their work.
+
+The shop's data is cached (`getShop` in [`src/lib/products.ts`](src/lib/products.ts)) and refreshed whenever an admin saves. Changes made directly in Supabase can take up to an hour to show.
+
 ## Bookings
 
 Customers pick a package, then a day and start time from the calendar (each booking is one 2-hour block and holds the **whole house**, plus 2 hours afterwards to clean up and take a break, so bookings are always at least 2 hours apart), enter their details and review. The calendar only offers times inside the opening hours that don't overlap another booking or request, a checkout in progress, or a blocked time, and the database refuses overlapping bookings outright, so two people can never get the same time.
 
-What happens next depends on `mode` in [`src/config/booking.ts`](src/config/booking.ts):
+What happens next depends on the `NEXT_PUBLIC_BOOKING_MODE` environment variable (`request` if it isn't set):
 
-- **`"request"` (now, during renovations):** the customer sends a **request**, which holds the time. It appears in the admin under **Bookings → Requests** (with a badge in the sidebar) and the owner gets a Formspree email. Open it and **Approve** (the booking is confirmed; then send the contract and invoice yourself) or **Decline** (the time goes back on the calendar). The customer isn't emailed automatically either way. Once the invoice is paid, click **Mark as paid**. Packages without a price can be requested; the rate shows as "To be confirmed".
-- **`"payOnline"` (later):** the last step becomes **Pay & book** and sends the customer to Stripe Checkout. The slot is held for 30 minutes while they pay, released if they back out, and confirmed when Stripe reports the payment. Stripe emails the receipt. Packages need a price to be bookable.
+- **`request`:** the customer sends a **request**, which holds the time. It appears in the admin under **Bookings → Requests** (with a badge in the sidebar) and the owner gets a Formspree email. Open it and **Approve** (the booking is confirmed; then send the contract and invoice yourself) or **Decline** (the time goes back on the calendar). The customer isn't emailed automatically either way. Once the invoice is paid, click **Mark as paid**. Packages without a price can be requested; the rate shows as "To be confirmed".
+- **`payOnline`:** the last step becomes **Pay & book** and sends the customer to Stripe Checkout. The slot is held for 30 minutes while they pay, released if they back out, and confirmed when Stripe reports the payment. Stripe emails the receipt. Packages need a price to be bookable.
 
 Everything lives in [`src/lib/bookings.ts`](src/lib/bookings.ts); the calendar reads `/api/availability`, which only ever returns times.
 
@@ -141,6 +175,6 @@ Everything lives in [`src/lib/bookings.ts`](src/lib/bookings.ts); the calendar r
 2. **Stripe keys:** Developers → API keys → secret key, as `STRIPE_SECRET_KEY` (start with `sk_test_…`).
 3. **Stripe webhook:** Developers → Webhooks → add endpoint `https://<your-domain>/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 4. **Receipts:** in Stripe, Settings → Customer emails, turn on "Successful payments".
-5. Set `mode: "payOnline"` in [`src/config/booking.ts`](src/config/booking.ts).
+5. Set `NEXT_PUBLIC_BOOKING_MODE=payOnline`, then redeploy (or restart the dev server).
 
 To test locally, use Stripe's test keys and forward webhooks with the [Stripe CLI](https://docs.stripe.com/stripe-cli): `stripe listen --forward-to localhost:3000/api/stripe/webhook` (it prints a `whsec_…` secret to use). Test card: `4242 4242 4242 4242`, any future date and CVC. Even without the webhook, the confirmation page records the payment when the customer lands on it.

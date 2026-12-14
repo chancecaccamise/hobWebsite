@@ -1,0 +1,69 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Widths follow the photos' shapes (flex-grow), so the row lines up. */
+.small {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Covers the photo, so all of it can be clicked. */
+.swap {
+  position: absolute;
+  inset: 0;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+/* Not on touch screens, where it would stay on after a tap. */
+@media (hover: hover) {
+  .swap:hover {
+    box-shadow: inset 0 0 0 3px var(--mustard);
+  }
+}
+
+.swap:focus-visible {
+  outline: 2px solid var(--mustard);
+  outline-offset: 3px;
+}
+
+/* A photo fades in when it lands in a new space. */
+.photo {
+  animation: arrive 0.35s ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* Four across is too small on a phone. */
+@media (max-width: 40rem) {
+  .row:has(> :nth-child(4)) {
+    flex-wrap: wrap;
+  }
+
+  .row:has(> :nth-child(4)) > .small {
+    flex-basis: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    animation: none;
+  }
+}

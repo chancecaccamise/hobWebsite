@@ -45,7 +45,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
           name="password"
           type="password"
           autoComplete={isSignUp ? "new-password" : "current-password"}
-          minLength={isSignUp ? 8 : undefined}
+          minLength={isSignUp ? 12 : undefined}
           required
           className={styles.input}
         />
