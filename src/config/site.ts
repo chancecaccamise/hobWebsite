@@ -1,4 +1,6 @@
 export const siteConfig = {
+  /** The live address, used for Google and shared links. No slash at the end. */
+  url: "https://www.houseofbutts.com",
   name: "House of Butts",
   description:
     "Boudoir studio and brain brothel in Savannah, Georgia. Book the House of Butts for your photoshoots, brandshoots, and film.",
@@ -35,3 +37,11 @@ export const site = {
 } as const;
 
 export type SocialNetwork = keyof typeof siteConfig.social;
+
+/** The picture shown when a link to the site is shared (public/share.jpg). */
+export const shareImage = {
+  url: "/share.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Madame Kiki and friends at the House of Butts tiki bar",
+};

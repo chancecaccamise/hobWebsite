@@ -10,6 +10,7 @@ import wesley from "@/assets/wesley.jpg";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Tell Us Your Idea",
   description:
     "Photographer with a wild idea? Brand looking for a set? Tell the House of Butts what you're dreaming up.",

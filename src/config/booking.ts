@@ -17,8 +17,8 @@ export const bookingConfig = {
 
   /** First possible start, as an hour of the day (24-hour clock). */
   openHour: 9,
-  /** Every booking must end by this hour (24-hour clock). 17 = 5 PM. */
-  closeHour: 17,
+  /** Every booking must end by this hour (24-hour clock). 22 = 10 PM, so the last one starts at 8 PM. */
+  closeHour: 22,
 
   /** Days the house takes bookings: 0 = Sunday … 6 = Saturday. */
   openDays: [0, 1, 2, 3, 4, 5, 6],

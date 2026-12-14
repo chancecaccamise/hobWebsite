@@ -567,6 +567,10 @@ export function BookingForm({
               get back to you personally with a contract and invoice to lock it in.
             </>
           )}
+          <br />
+          By booking you agree to our <Link href="/terms">terms</Link> and{" "}
+          <Link href="/cancellations">cancellation policy</Link>, and to how we{" "}
+          <Link href="/privacy">handle your information</Link>.
         </p>
       )}
     </form>

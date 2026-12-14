@@ -280,6 +280,11 @@
   color: var(--ink-soft);
 }
 
+.fine a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .error {
   padding: 0.9rem 1.1rem;
   border-left: 3px solid var(--oxblood);

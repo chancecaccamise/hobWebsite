@@ -6,6 +6,7 @@ import { getShop, toSummary } from "@/lib/products";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shop" },
   title: "Shop",
   description: "Calendars, prints and merch from the House of Butts in Savannah, Georgia.",
 };

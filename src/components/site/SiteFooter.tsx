@@ -86,6 +86,9 @@ export function SiteFooter() {
         <div className={styles.bottom}>
           <p>{legalNotice(site.copyrightYear)}</p>
           <p className={styles.bottomLinks}>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/cancellations">Cancellations</Link>
             {/* Plain link so the admin area isn't prefetched for every visitor. Signed-out visitors land on the login page. */}
             <a href="/admin">Admin</a>
             <a href="#main">Back to top ↑</a>

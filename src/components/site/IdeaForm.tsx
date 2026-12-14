@@ -168,7 +168,10 @@ export function IdeaForm({ topic }: { topic?: ContactTopic }) {
           {pending ? "Sending…" : "Send it over"}
           <span aria-hidden="true">→</span>
         </button>
-        <p className={styles.fine}>Every message is read by a real person in the house.</p>
+        <p className={styles.fine}>
+          Every message is read by a real person in the house. Here&rsquo;s how we{" "}
+          <Link href="/privacy">handle your information</Link>.
+        </p>
       </div>
     </form>
   );

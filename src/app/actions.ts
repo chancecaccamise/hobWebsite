@@ -7,6 +7,7 @@ import { bookingPriceCents, findPackage } from "@/config/packages";
 import { checkStart } from "@/lib/booking-time";
 import { createCheckout, requestBooking } from "@/lib/bookings";
 import { addContactSubmission } from "@/lib/contact";
+import { allowForm, hasTooManyBookings } from "@/lib/form-limits";
 import { sendContactToFormspree } from "@/lib/formspree";
 import { stripeConfigured } from "@/lib/stripe";
 import { addSubscriber } from "@/lib/subscribers";
@@ -30,6 +31,10 @@ export async function subscribe(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
     return { status: "error", message: "Please enter a valid email address." };
+  }
+
+  if (!(await allowForm("newsletter"))) {
+    return { status: "error", message: "That's a lot of signups. Please try again in an hour." };
   }
 
   try {
@@ -100,6 +105,10 @@ export async function submitContact(
   }
   if (subject.length > 200 || inquiryType.length > 100) {
     return fail("Something went wrong. Please try again.");
+  }
+
+  if (!(await allowForm("contact"))) {
+    return fail("You've sent a few messages already. Please give us a chance to reply, or try again in an hour.");
   }
 
   const submission = {
@@ -229,6 +238,13 @@ export async function submitBooking(
   }
   if (fields.notes.length > 5000) {
     return fail("Please keep your notes under 5,000 characters.", "notes");
+  }
+
+  if (await hasTooManyBookings(fields.email)) {
+    return fail("You already have a few requests with us. We'll get back to you on those first.");
+  }
+  if (!(await allowForm("booking"))) {
+    return fail("You've sent a few requests today already. Please try again tomorrow, or send us a message.");
   }
 
   const booking = {

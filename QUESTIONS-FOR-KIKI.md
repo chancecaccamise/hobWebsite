@@ -21,8 +21,13 @@ Things to go over together, all at once. Until then, the website stays as descri
   - *For now:* all the photos from the document are up.
 - [ ] **What photo should go on the Butts Magazine page?** One spot there still says "Photo to come".
   - *For now:* it shows a placeholder.
-- [ ] **Do we have photos of bedrooms two and three?** They're on the packages page under "Change looks, change moods". Do these rooms have names?
-  - *For now:* they're called "Bedroom Two" and "Bedroom Three" with placeholder photos.
+- [ ] **What are rooms two and three called?** They're on the packages page under "Change looks, change moods". Room two shows the Mount Fuji mural and the green booths, and room three shows the butt print wall and the red armchair, so neither looks like a bedroom. The page also promises "3 distinct shootable bedrooms".
+  - *For now:* they're called "Bedroom Two" and "Bedroom Three".
+
+- [ ] **What's our cancellation and refund policy?** How late can someone cancel and get their money back, and how much? What if they don't show up, or we have to cancel? A common setup is a full refund up to 14 days before, half up to 7 days, and nothing after that.
+  - *For now:* the cancellations page says the contract decides, with no deadlines or amounts. This has to be settled before customers pay online.
+- [ ] **Are you happy with the privacy policy and terms?** A lawyer should read both. We chose: bookings are for people 18 and over, Georgia law applies, and anyone can ask for a photo of them to be taken down.
+  - *For now:* they're on the site as drafted, linked at the bottom of every page.
 
 ## Shop
 
@@ -31,8 +36,8 @@ Things to go over together, all at once. Until then, the website stays as descri
 
 ## Booking
 
-- [ ] **Is 5 PM the right time to finish?** The rules say daytime only.
-  - *For now:* bookings run from 9 AM to 5 PM, every day, so the last one starts at 3 PM.
+- [ ] **Should the rules still say "daytime only"?** Bookings now run into the evening, but the packages page, the booking page and the footer all say the house is for daytime productions only.
+  - *For now:* bookings run from 9 AM to 10 PM, every day, so the last one starts at 8 PM. The rules are as written.
 
 ## Answered
 

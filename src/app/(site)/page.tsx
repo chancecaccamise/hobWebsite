@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { site, siteConfig } from "@/config/site";
@@ -46,6 +47,8 @@ import wesley from "@/assets/wesley.jpg";
 import styles from "./home.module.css";
 
 const isWide = (shot: Shot) => shot.src.width > shot.src.height;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // The house mid-renovation, shown as a horizontal strip.
 const peek: Shot[] = [

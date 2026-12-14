@@ -15,6 +15,7 @@ import { siteConfig } from "@/config/site";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/magazine" },
   title: "Butts Magazine",
   description:
     "Butts Magazine: a repository for extraneous history. Uncensored, unbridled stories of Savannah and the world at large.",

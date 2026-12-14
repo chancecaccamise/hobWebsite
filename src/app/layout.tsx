@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
-import { site, siteConfig } from "@/config/site";
+import { shareImage, site, siteConfig } from "@/config/site";
 import "./globals.css";
 
 const serifFont = Fraunces({
@@ -16,6 +16,10 @@ const bodyFont = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  // What shows when a link is shared. Pages fill in their own title.
+  openGraph: { siteName: siteConfig.name, type: "website", locale: "en_US", images: [shareImage] },
+  twitter: { card: "summary_large_image" },
   title: {
     default: `${siteConfig.name} — ${site.tagline}`,
     template: `%s — ${siteConfig.name}`,

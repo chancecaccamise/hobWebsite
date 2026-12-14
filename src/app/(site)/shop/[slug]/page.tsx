@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ProductCard } from "@/components/site/ProductCard";
 import { ProductView } from "@/components/site/ProductView";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { shareImage, siteConfig } from "@/config/site";
 import { getShop, relatedProducts } from "@/lib/products";
 import inner from "../../inner.module.css";
 import styles from "@/components/site/Shop.module.css";
@@ -23,8 +24,9 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   return {
     title: product.name,
     description: [product.tagline, product.description[0]].filter(Boolean).join(" ").slice(0, 300),
+    alternates: { canonical: `/shop/${product.slug}` },
     // The photo shown when the link is shared.
-    openGraph: { title: product.name, images: product.images.slice(0, 1).map((image) => image.src) },
+    openGraph: { siteName: siteConfig.name, type: "website", images: [product.image?.src ?? shareImage] },
   };
 }
 

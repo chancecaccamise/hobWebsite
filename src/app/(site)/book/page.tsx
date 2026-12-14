@@ -11,6 +11,7 @@ import opiumBedroom from "@/assets/opium-bedroom.jpg";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/book" },
   title: "Book the House",
   description:
     "Book the House of Butts for your photoshoot, brandshoot, or film. Pick a package and an open time.",

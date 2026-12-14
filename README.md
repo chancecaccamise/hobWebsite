@@ -68,6 +68,14 @@ All forms submit to Server Actions in [`src/app/actions.ts`](src/app/actions.ts)
 - **Tell us your idea** (`submitContact`, on `/contact`): name, email, optional phone, who's asking (saved as `inquiryType`) and a message. Saved to `contact_submissions` and emailed via Formspree.
 - **Booking** (`submitBooking`, on `/book`): see [Bookings](#bookings).
 
+**Spam limits** ([`src/lib/form-limits.ts`](src/lib/form-limits.ts)): one visitor can send 5 booking requests a day, 5 messages an hour and 10 newsletter signups an hour, and one email address can have 3 booking requests waiting at a time. The per-visitor limits need [`20261216000000_form_limits.sql`](supabase/migrations/20261216000000_form_limits.sql) to have been run; without it they're skipped.
+
+## Policies, search and sharing
+
+- **Policies:** [`/privacy`](src/app/(site)/privacy/page.tsx), [`/terms`](src/app/(site)/terms/page.tsx) and [`/cancellations`](src/app/(site)/cancellations/page.tsx), linked in the footer. They describe how the site works now, including that bookings are requests. Update them when that changes, above all before turning on online payment.
+- **Google:** `/sitemap.xml` lists the pages (shop products join once they have a photo) and `/robots.txt` keeps search engines out of the dashboard. The live address is `siteConfig.url` in [`src/config/site.ts`](src/config/site.ts).
+- **Shared links** show [`public/share.jpg`](public/share.jpg) (1200 × 630); shop products use their own photo.
+
 ## Admin dashboard
 
 Only accounts you've granted access can see the dashboard:
