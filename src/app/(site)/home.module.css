@@ -442,6 +442,7 @@
 
 .magazine {
   padding-block: clamp(5rem, 10vw, 8rem);
+  background: var(--paper-deep);
 }
 
 .magazineGrid {
@@ -498,7 +499,6 @@
 .brain {
   scroll-margin-top: 4rem; /* Clears the fixed header when the hero button jumps here. */
   padding-block: clamp(4rem, 8vw, 7rem);
-  background: var(--paper-deep);
 }
 
 .brainGrid {

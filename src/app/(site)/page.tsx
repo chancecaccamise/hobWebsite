@@ -443,6 +443,25 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Brain Brothel: where the button in the hero leads. */}
+      <section id="brain-brothel" className={styles.brain} aria-labelledby="brain-heading">
+        <div className={`${styles.container} ${styles.brainGrid}`}>
+          <div className={styles.brainHead}>
+            <SectionHeading
+              id="brain-heading"
+              accent={<>We&rsquo;re figuring it out too &ndash; and you can follow along.</>}
+            >
+              What&rsquo;s a Brain Brothel?
+            </SectionHeading>
+            <div className={styles.brainSignup}>
+              <p>Sign up to be the first to know about our history tours.</p>
+              <NewsletterForm tone="dark" look="pill" button="Sign me up" />
+            </div>
+          </div>
+          <BrainBrothelEssay />
+        </div>
+      </section>
+
       {/* Magazine teaser */}
       <section className={styles.magazine} aria-labelledby="magazine-heading">
         <div className={`${styles.container} ${styles.magazineGrid}`}>
@@ -472,25 +491,6 @@ export default function Home() {
               Read why we&rsquo;re doing this →
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Brain Brothel: where the button in the hero leads. */}
-      <section id="brain-brothel" className={styles.brain} aria-labelledby="brain-heading">
-        <div className={`${styles.container} ${styles.brainGrid}`}>
-          <div className={styles.brainHead}>
-            <SectionHeading
-              id="brain-heading"
-              accent={<>We&rsquo;re figuring it out too &ndash; and you can follow along.</>}
-            >
-              What&rsquo;s a Brain Brothel?
-            </SectionHeading>
-            <div className={styles.brainSignup}>
-              <p>Sign up to be the first to know about our history tours.</p>
-              <NewsletterForm tone="dark" look="pill" button="Sign me up" />
-            </div>
-          </div>
-          <BrainBrothelEssay />
         </div>
       </section>
 

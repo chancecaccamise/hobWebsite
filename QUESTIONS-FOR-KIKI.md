@@ -9,7 +9,7 @@ Things to go over together, all at once. Until then, the website stays as descri
 - [ ] **Is there a Shanghai brothel we can name?** The Brain Brothel text says "Parisian and Shanghainese brothels such as Le Chabanais and La Fleur Blanche", but we believe both of those were in Paris.
   - *For now:* the text is as written.
 
-- [ ] **One opium bed or two?** The elopement text says "not one but two opium beds", but the packages page says "One room, one legendary bed. The only opium bed in the US available to shoot on."
+- [ ] **One opium bed or two?** The elopement text says "not one but two opium beds", but the packages page says "The only opium bed in Savannah bookable with one click".
   - *For now:* both are on the site as written.
 
 - [ ] **Is the Bespoke Requests card worded how you'd like?** Most of it is your line about half-baked mood boards. "Don't see your fantasy above?", "Priced to fit your idea" and "Tell us what you're after" are ours.
@@ -21,8 +21,10 @@ Things to go over together, all at once. Until then, the website stays as descri
   - *For now:* all the photos from the document are up.
 - [ ] **What photo should go on the Butts Magazine page?** One spot there still says "Photo to come".
   - *For now:* it shows a placeholder.
-- [ ] **What are rooms two and three called?** They're on the packages page under "Change looks, change moods". Room two shows the Mount Fuji mural and the green booths, and room three shows the butt print wall and the red armchair, so neither looks like a bedroom. The page also promises "3 distinct shootable bedrooms".
-  - *For now:* they're called "Bedroom Two" and "Bedroom Three".
+- [ ] **Can you write a line about The Mid-Century Mural Fever Dream?** The other rooms on the packages page each have one.
+  - *For now:* it shows just the name and the photo.
+- [ ] **Do you have a photo of The Duchess After Dark?** Your description mentions a canopy and shell pink.
+  - *For now:* it shows the antique vanity photo, where you can see a bed and floral wallpaper in the mirror. We're guessing that's the right room.
 
 - [ ] **What's our cancellation and refund policy?** How late can someone cancel and get their money back, and how much? What if they don't show up, or we have to cancel? A common setup is a full refund up to 14 days before, half up to 7 days, and nothing after that.
   - *For now:* the cancellations page says the contract decides, with no deadlines or amounts. This has to be settled before customers pay online.
@@ -42,3 +44,5 @@ Things to go over together, all at once. Until then, the website stays as descri
 ## Answered
 
 Move questions here with the answer once they're settled.
+
+- [x] **What are rooms two and three called?** The Duchess After Dark and The Mid-Century Mural Fever Dream. *(December 14, 2026)*

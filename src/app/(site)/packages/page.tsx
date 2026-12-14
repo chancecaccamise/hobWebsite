@@ -7,9 +7,9 @@ import { PackagesGrid } from "@/components/site/PackagesGrid";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo, type PhotoTone } from "@/components/site/Photo";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import buttPrintRoom from "@/assets/home/butt-print-room.jpg";
 import muralRoom from "@/assets/home/mural-room.jpg";
 import opiumBed from "@/assets/home/opium-bed-stretch.jpg";
+import vanity from "@/assets/home/vanity.jpg";
 import tikiBar from "@/assets/sexton/sexton-6.jpg";
 import styles from "../inner.module.css";
 
@@ -20,33 +20,42 @@ export const metadata: Metadata = {
     "Book the House of Butts in Savannah for your shoot: The Crescent Moon, The Double Cheek, The Full Moon, and opium bed elopements.",
 };
 
-// Only facts from the brief so far; add room details as they're written.
-// Spaces without a photo show a placeholder.
-const spaces: { name: string; note: string; tone: PhotoTone; src?: StaticImageData; alt?: string; focus?: string }[] = [
+type Space = {
+  name: string;
+  /** Short line in italics under the name. */
+  tagline?: string;
+  note?: string;
+  tone: PhotoTone;
+  /** Shows a placeholder until there's a photo. */
+  src?: StaticImageData;
+  alt?: string;
+  focus?: string;
+};
+
+const spaces: Space[] = [
   {
     name: "The Opium Bedroom",
-    note: "One room, one legendary bed. The only opium bed in the US available to shoot on.",
+    tagline: "Lacquered Opium Opulence",
+    note: "The only opium bed in Savannah bookable with one click.",
     tone: "mustard",
     src: opiumBed,
     alt: "Madame Kiki in a long cream robe sits on the edge of the carved opium bed, under a glass chandelier",
   },
   {
-    name: "Bedroom Two",
-    note: "A whole new mood.",
+    name: "The Duchess After Dark",
+    note: "Soft, romantic, vintage. Think canopy portraits, shell pink lounging, and dreamy, feminine looks. A natural fit for brides, first-timers, and anyone who wants a gentler mood.",
+    tone: "pink",
+    src: vanity,
+    alt: "Madame Kiki in black lace and red beads, caught in the mirror of an antique vanity",
+    focus: "50% 35%",
+  },
+  {
+    name: "The Mid-Century Mural Fever Dream",
     tone: "oxblood",
     src: muralRoom,
     alt: "Madame Kiki sits cross-legged on a table between green leather booths, in front of a mural of Mount Fuji and a woman with a teacup",
     // Keeps both Kiki and the woman in the mural in the upright crop.
     focus: "67% 50%",
-  },
-  {
-    name: "Bedroom Three",
-    note: "One more place to change looks.",
-    tone: "navy",
-    src: buttPrintRoom,
-    alt: "A white wall covered in painted butt prints, hearts and signatures, behind a worn red leather armchair",
-    // The painted wall and the armchair, rather than the door.
-    focus: "72% 50%",
   },
   {
     name: "The Shipwrecked Tiki Bar & Garden",
@@ -105,7 +114,8 @@ export default function PackagesPage() {
                   }
                 />
                 <h3 className={styles.spaceName}>{space.name}</h3>
-                <p className={styles.spaceNote}>{space.note}</p>
+                {space.tagline && <p className={styles.spaceTagline}>{space.tagline}</p>}
+                {space.note && <p className={styles.spaceNote}>{space.note}</p>}
               </li>
             ))}
           </ul>
