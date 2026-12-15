@@ -335,23 +335,6 @@ export async function reorderProducts(ids: string[]) {
 
 // Photos
 
-const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-
-/**
- * A one-time link the admin's browser uploads a photo to. Uploading straight
- * to storage avoids the size limit on requests to our own server.
- */
-export async function createImageUpload(contentType: string) {
-  await requireAdmin();
-  const extension = EXTENSIONS[contentType];
-  if (!extension) throw new ShopError("Photos have to be JPG, PNG or WebP.");
-  const path = `${crypto.randomUUID()}.${extension}`;
-  const supabase = await createClient();
-  const { data, error } = await supabase.storage.from(IMAGE_BUCKET).createSignedUploadUrl(path);
-  if (error) throw error;
-  return { path, uploadUrl: data.signedUrl };
-}
-
 // Deletes the given photos from storage unless a product still uses them
 // (duplicated products share photos). Failing only leaves a stray file.
 async function deleteUnusedImages(paths: string[]) {

@@ -17,7 +17,7 @@ export function PolicyPage({
 }) {
   return (
     <>
-      <PageHero title={title} accent={accent} />
+      <PageHero photo="policies-banner" title={title} accent={accent} />
       <section className={inner.section}>
         <div className={`${inner.container} ${styles.policy}`}>
           <p className={styles.updated}>Last updated {updated}</p>

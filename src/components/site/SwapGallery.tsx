@@ -1,21 +1,19 @@
 "use client";
 
-import type { StaticImageData } from "next/image";
 import { useState } from "react";
+import type { SitePhoto } from "@/lib/site-photo-types";
 import { Photo } from "./Photo";
 import styles from "./SwapGallery.module.css";
-
-export type Shot = {
-  src: StaticImageData;
-  alt: string;
-  /** CSS object-position, to keep the subject in frame wherever it's cropped. */
-  focus?: string;
-};
 
 // A large photo with smaller ones in a row below. Clicking a small one trades
 // places with the large one. The spaces keep the shape of the photos that
 // started in them, so nothing on the page moves.
-export function SwapGallery({ photos }: { photos: Shot[] }) {
+export function SwapGallery({ photos }: { photos: SitePhoto[] }) {
+  // Starts over if the photos themselves change, since the order wouldn't fit.
+  return <Gallery key={photos.map((photo) => photo.id).join()} photos={photos} />;
+}
+
+function Gallery({ photos }: { photos: SitePhoto[] }) {
   // Which photo is in each space; the first is the large one.
   const [order, setOrder] = useState(() => photos.map((_, i) => i));
   const main = photos[order[0]];

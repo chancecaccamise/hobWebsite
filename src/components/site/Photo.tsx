@@ -24,9 +24,20 @@ type Props = {
   focus?: string;
 };
 
+/**
+ * A wide photo in an upright frame is drawn wider than the frame, with the
+ * sides cut off. Asks the browser for a photo that size, so it stays sharp.
+ */
+function croppedSizes(sizes: string, { width, height }: StaticImageData, ratio: string) {
+  const [w, h] = ratio.split("/").map(Number);
+  const scale = width / height / (w / h);
+  if (!(scale > 1.1)) return sizes;
+  return sizes.replace(/([\d.]+)(vw|rem)(?=\s*(?:,|$))/g, (_, size, unit) => `${Math.round(size * scale)}${unit}`);
+}
+
 // A photo slot. Until real photography is in, it renders a styled placeholder
-// labelled with the shot that goes there. To swap in a photo, import it from
-// src/assets and pass it as `src`.
+// labelled with the shot that goes there. Photos that admins can change are in
+// src/config/photo-spots.ts.
 export function Photo({
   label,
   src,
@@ -47,9 +58,9 @@ export function Photo({
             src={src}
             alt={alt ?? label}
             fill
-            sizes={sizes}
+            sizes={typeof src === "string" ? sizes : croppedSizes(sizes, src, ratio)}
             preload={preload}
-            placeholder={typeof src === "string" ? "empty" : "blur"}
+            placeholder={typeof src !== "string" && src.blurDataURL ? "blur" : "empty"}
             className={styles.image}
             style={focus ? { objectPosition: focus } : undefined}
           />

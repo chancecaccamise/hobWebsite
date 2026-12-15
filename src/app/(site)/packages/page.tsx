@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { StaticImageData } from "next/image";
 import { site } from "@/config/site";
 import { ButtonLink } from "@/components/site/ButtonLink";
 import { HouseRules } from "@/components/site/HouseRules";
@@ -7,10 +6,8 @@ import { PackagesGrid } from "@/components/site/PackagesGrid";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo, type PhotoTone } from "@/components/site/Photo";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import muralRoom from "@/assets/home/mural-room.jpg";
-import opiumBed from "@/assets/home/opium-bed-stretch.jpg";
-import vanity from "@/assets/home/vanity.jpg";
-import tikiBar from "@/assets/sexton/sexton-6.jpg";
+import type { SpotId } from "@/config/photo-spots";
+import { getSitePhotos } from "@/lib/site-photos";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -26,10 +23,7 @@ type Space = {
   tagline?: string;
   note?: string;
   tone: PhotoTone;
-  /** Shows a placeholder until there's a photo. */
-  src?: StaticImageData;
-  alt?: string;
-  focus?: string;
+  photo: SpotId;
 };
 
 const spaces: Space[] = [
@@ -38,38 +32,32 @@ const spaces: Space[] = [
     tagline: "Lacquered Opium Opulence",
     note: "The only opium bed in Savannah bookable with one click.",
     tone: "mustard",
-    src: opiumBed,
-    alt: "Madame Kiki in a long cream robe sits on the edge of the carved opium bed, under a glass chandelier",
+    photo: "packages-opium-bedroom",
   },
   {
     name: "The Duchess After Dark",
     note: "Soft, romantic, vintage. Think canopy portraits, shell pink lounging, and dreamy, feminine looks. A natural fit for brides, first-timers, and anyone who wants a gentler mood.",
     tone: "pink",
-    src: vanity,
-    alt: "Madame Kiki in black lace and red beads, caught in the mirror of an antique vanity",
-    focus: "50% 35%",
+    photo: "packages-duchess",
   },
   {
     name: "The Mid-Century Mural Fever Dream",
     tone: "oxblood",
-    src: muralRoom,
-    alt: "Madame Kiki sits cross-legged on a table between green leather booths, in front of a mural of Mount Fuji and a woman with a teacup",
-    // Keeps both Kiki and the woman in the mural in the upright crop.
-    focus: "67% 50%",
+    photo: "packages-mural",
   },
   {
     name: "The Shipwrecked Tiki Bar & Garden",
     note: "Home of a 1956 Pink Frigidaire stove.",
     tone: "tiki",
-    src: tikiBar,
-    alt: "A model in corduroy overalls on the tiki bar beside the pink 1956 Frigidaire, swigging from a giant paint tube",
+    photo: "packages-tiki",
   },
 ];
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  const photos = await getSitePhotos();
   return (
     <>
-      <PageHero title="Choose your" accent="Ass-Venture.">
+      <PageHero photo="packages-banner" title="Choose your" accent="Ass-Venture.">
         <p>
           Exclusive renovation pricing is here! Four different two-hour packages. As hands-on or
           hands-off as you wish.
@@ -97,27 +85,25 @@ export default function PackagesPage() {
             Change looks, change moods,
           </SectionHeading>
           <ul className={styles.spaces}>
-            {spaces.map((space) => (
-              <li key={space.name} className={styles.space}>
-                <Photo
-                  label={space.name}
-                  src={space.src}
-                  alt={space.alt}
-                  focus={space.focus}
-                  tone={space.tone}
-                  ratio="4 / 5"
-                  // A wide photo cropped upright is shown at about twice its frame's width.
-                  sizes={
-                    space.src && space.src.width > space.src.height
-                      ? "(min-width: 64rem) 48vw, 190vw"
-                      : "(min-width: 64rem) 25vw, 100vw"
-                  }
-                />
-                <h3 className={styles.spaceName}>{space.name}</h3>
-                {space.tagline && <p className={styles.spaceTagline}>{space.tagline}</p>}
-                {space.note && <p className={styles.spaceNote}>{space.note}</p>}
-              </li>
-            ))}
+            {spaces.map((space) => {
+              const { src, alt, focus } = photos.one(space.photo);
+              return (
+                <li key={space.name} className={styles.space}>
+                  <Photo
+                    label={space.name}
+                    src={src}
+                    alt={alt}
+                    focus={focus}
+                    tone={space.tone}
+                    ratio="4 / 5"
+                    sizes="(min-width: 64rem) 25vw, 100vw"
+                  />
+                  <h3 className={styles.spaceName}>{space.name}</h3>
+                  {space.tagline && <p className={styles.spaceTagline}>{space.tagline}</p>}
+                  {space.note && <p className={styles.spaceNote}>{space.note}</p>}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>

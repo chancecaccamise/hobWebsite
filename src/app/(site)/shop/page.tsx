@@ -18,7 +18,7 @@ export default async function ShopPage() {
 
   return (
     <>
-      <PageHero title={settings.heading} accent={settings.headingAccent} tone="oxblood">
+      <PageHero photo="shop-banner" title={settings.heading} accent={settings.headingAccent} tone="oxblood">
         {settings.intro && <p>{settings.intro}</p>}
       </PageHero>
 

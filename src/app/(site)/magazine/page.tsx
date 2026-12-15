@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import coverHussar from "@/assets/magazine/cover-hussar.jpg";
-import coverMarch from "@/assets/magazine/cover-march.jpg";
-import coverPirate from "@/assets/magazine/cover-pirate.jpg";
-import march from "@/assets/magazine/march.jpg";
 import logo from "@/assets/magazine/butts-logo-light.png";
 import { BrainBrothelEssay } from "@/components/site/BrainBrothelEssay";
 import { ButtonLink } from "@/components/site/ButtonLink";
@@ -12,6 +8,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { siteConfig } from "@/config/site";
+import { getSitePhotos } from "@/lib/site-photos";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -21,26 +18,14 @@ export const metadata: Metadata = {
     "Butts Magazine: a repository for extraneous history. Uncensored, unbridled stories of Savannah and the world at large.",
 };
 
-// Cover explorations from the magazine's art kit.
-const COVERS = [
-  {
-    src: coverHussar,
-    alt: "Butts cover: a bawdy antique print of an axe-wielding soldier riding a phallus-shaped horse",
-  },
-  {
-    src: coverMarch,
-    alt: "Butts cover: an antique print of a crowd of women marching with pikes and a cannon",
-  },
-  {
-    src: coverPirate,
-    alt: "Butts cover: an antique print of a bare-chested woman pirate firing a pistol, with a ship behind her",
-  },
-];
+export default async function MagazinePage() {
+  const photos = await getSitePhotos();
+  const [artifact] = photos.all("magazine-artifact");
 
-export default function MagazinePage() {
   return (
     <>
       <PageHero
+        photo="magazine-banner"
         title={
           <Image
             src={logo}
@@ -103,11 +88,12 @@ export default function MagazinePage() {
             Judge a Butt
           </SectionHeading>
           <ul className={styles.covers}>
-            {COVERS.map((cover) => (
-              <li key={cover.alt}>
+            {photos.all("magazine-covers").map((cover) => (
+              <li key={cover.id}>
                 <Photo
                   src={cover.src}
                   label={cover.alt}
+                  focus={cover.focus}
                   ratio="408 / 530"
                   sizes="(min-width: 48rem) 22rem, 85vw"
                   className={styles.cover}
@@ -123,7 +109,14 @@ export default function MagazinePage() {
           <BrainBrothelEssay />
 
           <aside className={styles.aside}>
-            <Photo label="An artifact from the Butts archive" tone="oxblood" ratio="4 / 5" />
+            <Photo
+              label="An artifact from the Butts archive"
+              src={artifact?.src}
+              alt={artifact?.alt}
+              focus={artifact?.focus}
+              tone="oxblood"
+              ratio="4 / 5"
+            />
           </aside>
         </div>
       </section>
@@ -137,7 +130,12 @@ export default function MagazinePage() {
             </h2>
             <NewsletterForm tone="dark" look="pill" button="Sign me up" />
           </div>
-          <Image src={march} alt="" sizes="(min-width: 56rem) 34rem, 100vw" className={styles.toursMarch} />
+          <Image
+            src={photos.one("magazine-march").src}
+            alt=""
+            sizes="(min-width: 56rem) 34rem, 100vw"
+            className={styles.toursMarch}
+          />
         </div>
       </section>
     </>

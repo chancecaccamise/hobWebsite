@@ -24,9 +24,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Product photos uploaded in the admin dashboard.
+    // Photos uploaded in the admin dashboard, for the shop and the website.
     remotePatterns: supabaseUrl
-      ? [new URL("/storage/v1/object/public/product-images/**", supabaseUrl)]
+      ? ["product-images", "site-photos"].map(
+          (bucket) => new URL(`/storage/v1/object/public/${bucket}/**`, supabaseUrl),
+        )
       : [],
   },
 };

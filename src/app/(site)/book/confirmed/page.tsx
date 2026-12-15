@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function BookingConfirmedPage({ searchParams }: PageProps<"/book/confirmed">) {
   return (
     <>
-      <PageHero title="Thank you," accent="darling." tone="navy" overlap>
+      <PageHero photo="book-banner" title="Thank you," accent="darling." tone="navy" overlap>
         <p>Here are the details of your booking.</p>
       </PageHero>
 

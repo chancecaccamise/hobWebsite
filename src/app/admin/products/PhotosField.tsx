@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { imageUrl, limits, type AdminImage } from "@/lib/product-types";
 import { ArrowLeftIcon, ArrowRightIcon, ImageIcon, TrashIcon } from "../_components/icons";
 import { moveItem, useReorder } from "../_components/useReorder";
-import { uploadImage } from "./uploadImage";
+import { PHOTO_TYPES, uploadPhoto } from "../_components/uploadPhoto";
+import { startImageUpload } from "./actions";
 import styles from "../admin.module.css";
 import shop from "./products.module.css";
 
@@ -34,7 +35,7 @@ export function PhotosField({ images, onChange, uploading, onUploading }: Props)
     // One at a time, so they stay in the order they were picked.
     for (const file of accepted) {
       try {
-        const path = await uploadImage(file);
+        const { path } = await uploadPhoto(file, startImageUpload);
         onChange((current) => [...current, { path, alt: "" }]);
       } catch (err) {
         setErrors((current) => [...current, err instanceof Error ? err.message : `${file.name} didn't upload.`]);
@@ -123,7 +124,7 @@ export function PhotosField({ images, onChange, uploading, onUploading }: Props)
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept={PHOTO_TYPES}
         multiple
         hidden
         onChange={(e) => {

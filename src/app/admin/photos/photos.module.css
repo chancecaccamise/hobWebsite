@@ -1,0 +1,386 @@
+/* Website photos: the overview and the editor. Shared pieces come from admin.module.css. */
+
+.hint {
+  color: var(--admin-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.hint a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Overview */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.spots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  list-style: none;
+}
+
+.spots + .hint {
+  margin-top: 1.25rem;
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.spot:hover {
+  border-color: #b9ad9f;
+}
+
+.spot:focus-visible {
+  outline: 2px solid var(--admin-text);
+  outline-offset: 2px;
+}
+
+.thumbs {
+  display: grid;
+  gap: 2px;
+  aspect-ratio: 4 / 3;
+  background: var(--admin-bg);
+}
+
+.thumbs[data-many] {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.thumb {
+  position: relative;
+  overflow: hidden;
+}
+
+.thumb img,
+.frame img,
+.preview img,
+.focusPicker img {
+  object-fit: cover;
+}
+
+.noPhoto {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  color: var(--admin-muted);
+  font-size: 0.92rem;
+}
+
+.spotText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.15rem 1.15rem;
+  line-height: 1.45;
+}
+
+/* Editor */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 76rem;
+}
+
+.editor > a {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+
+/* Stays in view so Save is always within reach. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  background: var(--admin-bg);
+}
+
+.bar > div:first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.bar h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.save:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.where {
+  margin-top: -0.75rem;
+  color: var(--admin-muted);
+  line-height: 1.5;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.4rem 1.5rem;
+}
+
+.panel[data-dropping] {
+  outline: 2px dashed var(--admin-text);
+  outline-offset: -0.5rem;
+}
+
+/* Photos in a carousel or gallery */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  border-radius: 0.6rem;
+  cursor: grab;
+}
+
+.item[data-dragging] {
+  opacity: 0.4;
+}
+
+.item[data-drop] {
+  outline: 2px solid var(--admin-text);
+  outline-offset: 3px;
+}
+
+.frame,
+.add {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.frame {
+  padding: 0;
+  border: none;
+  background: var(--admin-bg);
+}
+
+.frame[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--admin-surface),
+    0 0 0 4px var(--admin-text);
+}
+
+.frame:focus-visible,
+.add:focus-visible,
+.focusPicker:focus-visible {
+  outline: 2px solid var(--admin-badge);
+  outline-offset: 5px;
+}
+
+.tag {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--admin-text);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.tag[data-warn] {
+  top: auto;
+  bottom: 0.4rem;
+  background: #fbf0d9;
+  color: #8a5a00;
+}
+
+.itemActions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1.5px dashed #cfc6bb;
+  background: none;
+  color: var(--admin-text);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.add:hover {
+  background: var(--admin-hover);
+}
+
+.add span {
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.addSingle {
+  width: min(100%, 18rem);
+}
+
+/* One photo */
+
+/* Leaves room for the bar with Save when it scrolls into view. */
+.detailsAnchor {
+  scroll-margin: 10rem 0 1rem;
+}
+
+.detailsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.detailsHead h2 {
+  flex: 1 0 100%;
+  margin-bottom: 0;
+}
+
+.warning {
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: #fbf0d9;
+  color: #8a5a00;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.focusSide,
+.previewSide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.focusPicker {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 0.6rem;
+  background: var(--admin-bg);
+  cursor: crosshair;
+  /* So dragging the dot on a phone doesn't scroll the page. */
+  touch-action: none;
+}
+
+.dot {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgb(200 69 44 / 0.65);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 2px 10px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.previews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.previews figure {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  background: var(--admin-bg);
+}
+
+.previews figcaption {
+  margin-top: 0.4rem;
+  color: var(--admin-muted);
+  font-size: 0.85rem;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+}
+
+.description {
+  max-width: 46rem;
+}
+
+@media (min-width: 72rem) {
+  .details:has(.focusSide) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .panel {
+    padding: 1.1rem;
+  }
+}

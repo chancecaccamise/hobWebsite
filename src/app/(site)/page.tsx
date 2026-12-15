@@ -11,81 +11,14 @@ import { PackagesGrid } from "@/components/site/PackagesGrid";
 import { Photo } from "@/components/site/Photo";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { SwapGallery, type Shot } from "@/components/site/SwapGallery";
+import { SwapGallery } from "@/components/site/SwapGallery";
 import { Wordmark } from "@/components/site/Wordmark";
-import boudoir from "@/assets/boudoir.jpg";
-import buttWall from "@/assets/butt-wall.jpg";
-import calendarShoot from "@/assets/calendar-shoot.jpg";
-import buttPrints from "@/assets/home/butt-prints.jpg";
-import buttWallHug from "@/assets/home/butt-wall-hug.jpg";
-import dudeoir from "@/assets/home/dudeoir.jpg";
-import elopementBouquets from "@/assets/home/elopement-bouquets.jpg";
-import elopementChandelier from "@/assets/home/elopement-chandelier.jpg";
-import elopementKiss from "@/assets/home/elopement-kiss.jpg";
-import elopementOfficiant from "@/assets/home/elopement-officiant.jpg";
-import elopementPorch from "@/assets/home/elopement-porch.jpg";
-import frigidaire from "@/assets/home/frigidaire.jpg";
-import fujiMural from "@/assets/home/fuji-mural.jpg";
-import kikiTikiBar from "@/assets/home/kiki-tiki-bar.jpg";
-import lifeRing from "@/assets/home/life-ring.jpg";
-import opiumBedStretch from "@/assets/home/opium-bed-stretch.jpg";
-import paintBottle from "@/assets/home/paint-bottle.jpg";
-import porchPinch from "@/assets/home/porch-pinch.jpg";
-import robeThrone from "@/assets/home/robe-throne.jpg";
-import sprayCan from "@/assets/home/spray-can.jpg";
-import tikiCrew from "@/assets/home/tiki-crew.jpg";
-import vanity from "@/assets/home/vanity.jpg";
-import coverMarch from "@/assets/magazine/cover-march.jpg";
-import opiumBed from "@/assets/opium-bed.jpg";
-import sexton1 from "@/assets/sexton/sexton-1.jpg";
-import sexton2 from "@/assets/sexton/sexton-2.jpg";
-import sexton3 from "@/assets/sexton/sexton-3.jpg";
-import sexton4 from "@/assets/sexton/sexton-4.jpg";
-import sexton5 from "@/assets/sexton/sexton-5.jpg";
-import sexton6 from "@/assets/sexton/sexton-6.jpg";
-import wesley from "@/assets/wesley.jpg";
+import type { SpotId } from "@/config/photo-spots";
+import { isWide } from "@/lib/site-photo-types";
+import { getSitePhotos } from "@/lib/site-photos";
 import styles from "./home.module.css";
 
-const isWide = (shot: Shot) => shot.src.width > shot.src.height;
-
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-// The house mid-renovation, shown as a horizontal strip.
-const peek: Shot[] = [
-  {
-    src: porchPinch,
-    alt: "On the porch, Madame Kiki pinches a man in black briefs with a mannequin arm while another flashes his trench coat",
-  },
-  { src: lifeRing, alt: "A shirtless man wearing a painted life ring tosses dollar bills beside two mannequins" },
-  { src: sexton1, alt: "A model peeks out from behind a mannequin torso in the kitchen and winks" },
-  { src: buttWallHug, alt: "Madame Kiki, arms flung wide, in front of a wall covered in painted butt prints" },
-  {
-    src: robeThrone,
-    alt: "A long-haired man in a velvet robe and plaid boxers lounges among the renovation boxes, can in hand",
-  },
-  {
-    src: sexton2,
-    alt: "A model in a cowboy hat and star tinsel hides behind a paper fan beside a friend holding up a cheeky print",
-  },
-  {
-    src: fujiMural,
-    alt: "Madame Kiki sits cross-legged on a table in front of a mural of Mount Fuji and a woman drinking tea",
-  },
-  { src: sexton3, alt: "One model carries another, shirtless in cutoff shorts, across the porch of a lavender house" },
-  {
-    src: sexton4,
-    alt: "Four models in sunglasses, a trench coat and a tricolor ski mask pose with a candelabra in the hallway",
-  },
-  { src: buttPrints, alt: "Someone in striped shorts adds a fresh butt print to the painted wall" },
-  {
-    src: sexton5,
-    alt: "A model in a bucket hat rides an exercise bike in the garden, cradling a mannequin torso and a bottle",
-  },
-  {
-    src: sexton6,
-    alt: "A model in corduroy overalls on the tiki bar beside the pink 1956 Frigidaire, swigging from a giant paint tube",
-  },
-];
 
 // The questions people arrive with.
 const questions = [
@@ -103,7 +36,8 @@ const questions = [
 const services: {
   title: string;
   body: string[];
-  photos: Shot[];
+  /** Which photos, from src/config/photo-spots.ts. */
+  photos: SpotId;
   link: { href: string; label: string };
 }[] = [
   {
@@ -111,13 +45,7 @@ const services: {
     body: [
       "Get that crazy office calendar shoot out of the group chat. We’ll handle creative direction, wrangling, photography, and editing.",
     ],
-    photos: [
-      {
-        src: calendarShoot,
-        alt: "A tattooed man with a mustache leans back in a wicker chair, eyes closed, a shell-shaped sink in his lap",
-        focus: "50% 30%",
-      },
-    ],
+    photos: "home-calendar-shoots",
     link: { href: "/book", label: "Plan a calendar shoot" },
   },
   {
@@ -125,13 +53,7 @@ const services: {
     body: [
       "Where else are you going to find a 1956 Pink Frigidaire stove in the middle of a tiki garden? House of Butts will never look this deranged again. Book that dystopian shoot no one thinks you’ll go through with.",
     ],
-    photos: [
-      {
-        src: frigidaire,
-        alt: "Someone in a leather jacket faces the tangled wiring in the back of the pink 1956 Frigidaire stove",
-        focus: "50% 70%",
-      },
-    ],
+    photos: "home-styled-shoots",
     link: { href: "/book", label: "Book a styled shoot" },
   },
   {
@@ -140,19 +62,7 @@ const services: {
       "If the coordination woes of a boudoir shoot have prevented you from capturing your posterior for posterity, the struggle ends here. We provide hair & makeup, wardrobe, creative direction, photography, editing, and moral support.",
       "Clients with their own photographers are also welcome.",
     ],
-    photos: [
-      {
-        src: vanity,
-        alt: "Madame Kiki in black lace and red beads, caught in the mirror of an antique vanity",
-        focus: "50% 35%",
-      },
-      { src: opiumBedStretch, alt: "Madame Kiki in a long cream robe sits on the edge of the carved opium bed" },
-      {
-        src: dudeoir,
-        alt: "A bearded man lounges in the opium bed under a white fur, head propped on his hand",
-        focus: "90% 50%",
-      },
-    ],
+    photos: "home-boudoir",
     link: { href: "/book", label: "Book a boudoir shoot" },
   },
   {
@@ -160,17 +70,7 @@ const services: {
     body: [
       "Madame Kiki is also ordained! House of Butts can give you Vegas kitsch with Savannah class. Kiki will dress for your occasion (no request is too outlandish — crocheted American star bikini with a pope’s hat? Been there, done that) and use her tenure as an award-winning journalist to tailor a ceremony to your taste, tales, and wit. Where else can you elope in not one but two opium beds?",
     ],
-    photos: [
-      {
-        src: elopementBouquets,
-        alt: "Two grooms holding bouquets at the tiki bar, with Madame Kiki between them in a pope’s hat and crocheted bikini",
-        focus: "50% 35%",
-      },
-      { src: elopementKiss, alt: "The grooms kiss Madame Kiki on both cheeks in the tiki garden" },
-      { src: elopementChandelier, alt: "The newlyweds and Madame Kiki laugh under the chandelier by the opium bed" },
-      { src: elopementOfficiant, alt: "Madame Kiki in a pope’s hat at the tiki bar at dusk" },
-      { src: elopementPorch, alt: "Madame Kiki strikes a pose on the porch steps beside a smiling guest" },
-    ],
+    photos: "home-elopements",
     link: { href: "/contact?about=elopement", label: "Plan your elopement" },
   },
   {
@@ -178,15 +78,7 @@ const services: {
     body: [
       "Staring at another sterile white cyclorama? Come pull your campaign, brain, or brand out of a creative constipation. Bring us a half-baked mood board—or nothing at all—and we’ll help you build a set, concept, shot list, story, and more around our archives and sets.",
     ],
-    photos: [
-      { src: paintBottle, alt: "Madame Kiki peeks over a giant paint bottle labelled Nature’s Pigments", focus: "50% 45%" },
-      {
-        src: porchPinch,
-        alt: "Props in play on the porch: a mannequin arm, a trench coat and a pair of tight black briefs",
-        focus: "35% 50%",
-      },
-      { src: sprayCan, alt: "Madame Kiki grimaces beside the half-covered tiki bar, spray can in hand", focus: "50% 65%" },
-    ],
+    photos: "home-creative",
     link: { href: "/contact", label: "Brainstorm with us" },
   },
 ];
@@ -194,19 +86,29 @@ const services: {
 // The end of the tagline, which the hero turns into a link.
 const BRAIN_BROTHEL = "Brain Brothel";
 
-export default function Home() {
+export default async function Home() {
+  const photos = await getSitePhotos();
+  const hero = photos.one("home-hero");
+  const manifesto = photos.one("home-manifesto");
+  const peek = photos.one("home-peek");
+  const kiki = photos.one("home-kiki");
+  const wesley = photos.one("home-wesley");
+  const cover = photos.one("home-magazine");
+  const closing = photos.one("home-closing");
+
   return (
     <>
       {/* Hero */}
       <section className={styles.hero}>
         <Image
-          src={tikiCrew}
-          alt="Madame Kiki and nine friends in boxers, fur hats and streamers, draped around the tiki bar"
+          src={hero.src}
+          alt={hero.alt}
           fill
           preload
-          placeholder="blur"
+          placeholder={hero.src.blurDataURL ? "blur" : "empty"}
           sizes="100vw"
           className={styles.heroImage}
+          style={{ objectPosition: hero.focus }}
         />
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
@@ -275,12 +177,13 @@ export default function Home() {
       {/* Manifesto */}
       <section className={styles.manifesto}>
         <Image
-          src={buttWall}
+          src={manifesto.src}
           alt=""
           fill
-          placeholder="blur"
+          placeholder={manifesto.src.blurDataURL ? "blur" : "empty"}
           sizes="100vw"
           className={styles.manifestoImage}
+          style={{ objectPosition: manifesto.focus }}
         />
         <div className={styles.container}>
           <p className={styles.manifestoLine}>
@@ -317,10 +220,10 @@ export default function Home() {
           <div className={styles.peekHead}>
             <Photo
               label="Madame Kiki in the opium bed"
-              src={boudoir}
-              alt="Madame Kiki in an open silk robe lounges in the carved opium bed, looking straight at you"
+              src={peek.src}
+              alt={peek.alt}
               ratio="4 / 5"
-              focus="50% 40%"
+              focus={peek.focus}
             />
             <div className={styles.peekText}>
               <SectionHeading
@@ -342,13 +245,14 @@ export default function Home() {
           </div>
         </div>
         <PhotoStrip label="Photos from around the house">
-          {peek.map((shot) => (
-            <li key={shot.alt} data-wide={isWide(shot) || undefined}>
+          {photos.all("home-carousel").map(({ id, src, alt, focus }) => (
+            <li key={id} data-wide={isWide(src) || undefined}>
               <Photo
-                label={shot.alt}
-                src={shot.src}
-                ratio={isWide(shot) ? "4 / 3" : "2 / 3"}
-                sizes={isWide(shot) ? "(min-width: 48rem) 44rem, 85vw" : "(min-width: 64rem) 22rem, 75vw"}
+                label={alt}
+                src={src}
+                focus={focus}
+                ratio={isWide(src) ? "4 / 3" : "2 / 3"}
+                sizes={isWide(src) ? "(min-width: 48rem) 44rem, 85vw" : "(min-width: 64rem) 22rem, 75vw"}
               />
             </li>
           ))}
@@ -365,7 +269,7 @@ export default function Home() {
             {services.map((s, i) => (
               <li key={s.title} className={styles.service}>
                 <div className={styles.servicePhotos}>
-                  <SwapGallery photos={s.photos} />
+                  <SwapGallery photos={photos.all(s.photos)} />
                 </div>
                 <div className={styles.serviceText}>
                   <span className={styles.serviceIndex}>{String(i + 1).padStart(2, "0")}</span>
@@ -403,17 +307,18 @@ export default function Home() {
           <div className={styles.modelsPhotos}>
             <Photo
               label="Madame Kiki"
-              src={kikiTikiBar}
-              alt="Madame Kiki at the tiki bar in black lace and feathers, goblet in hand, peering over her sunglasses"
-              focus="50% 60%"
+              src={kiki.src}
+              alt={kiki.alt}
+              focus={kiki.focus}
               ratio="3 / 4"
               caption="Madame Kiki"
               sizes="(min-width: 56rem) 25vw, 50vw"
             />
             <Photo
               label="Wesley"
-              src={wesley}
-              alt="Wesley grinning in a kitchen apron, holding up a stacked sandwich"
+              src={wesley.src}
+              alt={wesley.alt}
+              focus={wesley.focus}
               ratio="3 / 4"
               caption="Wesley"
               sizes="(min-width: 56rem) 25vw, 50vw"
@@ -467,8 +372,9 @@ export default function Home() {
         <div className={`${styles.container} ${styles.magazineGrid}`}>
           <div className={styles.magazinePlate}>
             <Photo
-              src={coverMarch}
-              label="Butts Magazine cover: an antique print of a crowd of women marching with pikes and a cannon"
+              src={cover.src}
+              label={cover.alt}
+              focus={cover.focus}
               ratio="408 / 530"
               sizes="22rem"
               className={styles.magazineCover}
@@ -497,12 +403,13 @@ export default function Home() {
       {/* Closing CTA */}
       <section className={styles.closing}>
         <Image
-          src={opiumBed}
+          src={closing.src}
           alt=""
           fill
-          placeholder="blur"
+          placeholder={closing.src.blurDataURL ? "blur" : "empty"}
           sizes="100vw"
           className={styles.closingImage}
+          style={{ objectPosition: closing.focus }}
         />
         <div className={styles.container}>
           <Wordmark variant="heart" tone="light" width={44} alt="" />

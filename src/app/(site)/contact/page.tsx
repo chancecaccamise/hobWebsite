@@ -5,8 +5,7 @@ import { IdeaForm, IdeaFormFromUrl } from "@/components/site/IdeaForm";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
 import { site, siteConfig, type SocialNetwork } from "@/config/site";
-import kiki from "@/assets/kiki.jpg";
-import wesley from "@/assets/wesley.jpg";
+import { getSitePhotos } from "@/lib/site-photos";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -28,14 +27,17 @@ function handle(url: string) {
   return last.startsWith("@") ? last : `@${last}`;
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const photos = await getSitePhotos();
+  const kiki = photos.one("contact-kiki");
+  const wesley = photos.one("contact-wesley");
   const socials = (Object.keys(siteConfig.social) as SocialNetwork[]).filter(
     (n) => siteConfig.social[n],
   );
 
   return (
     <>
-      <PageHero title="Photographer with" accent="a wild idea?" tone="oxblood" overlap>
+      <PageHero photo="contact-banner" title="Photographer with" accent="a wild idea?" tone="oxblood" overlap>
         <p>
           Our live-in models have flexible schedules, limbs, and morals. Brands, boudoir clients and the
           merely curious are welcome too.
@@ -63,9 +65,9 @@ export default function ContactPage() {
               <div className={styles.polaroids}>
                 <Photo
                   label="Madame Kiki"
-                  src={kiki}
-                  alt="Madame Kiki in tie-dye overalls, holding a mannequin arm and a bottle of stout"
-                  focus="50% 25%"
+                  src={kiki.src}
+                  alt={kiki.alt}
+                  focus={kiki.focus}
                   ratio="4 / 5"
                   caption="Madame Kiki"
                   sizes="(min-width: 64rem) 14vw, 45vw"
@@ -73,8 +75,9 @@ export default function ContactPage() {
                 />
                 <Photo
                   label="Wesley"
-                  src={wesley}
-                  alt="Wesley grinning in a kitchen apron, holding up a stacked sandwich"
+                  src={wesley.src}
+                  alt={wesley.alt}
+                  focus={wesley.focus}
                   ratio="4 / 5"
                   caption="Wesley"
                   sizes="(min-width: 64rem) 14vw, 45vw"

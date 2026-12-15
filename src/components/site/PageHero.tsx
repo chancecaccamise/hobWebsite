@@ -1,9 +1,12 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import buttWall from "@/assets/butt-wall.jpg";
+import type { SpotId } from "@/config/photo-spots";
+import { getSitePhotos } from "@/lib/site-photos";
 import styles from "./PageHero.module.css";
 
 type Props = {
+  /** Which photo goes behind the title. */
+  photo: SpotId;
   title: ReactNode;
   accent?: ReactNode;
   children?: ReactNode;
@@ -12,19 +15,21 @@ type Props = {
   overlap?: boolean;
 };
 
-// Title band at the top of inner pages: the butt wall under a wash of the tone's
-// color. The fixed header sits over it.
-export function PageHero({ title, accent, children, tone = "teak", overlap }: Props) {
+// Title band at the top of inner pages: a photo (the butt wall, unless an admin
+// changed it) under a wash of the tone's color. The fixed header sits over it.
+export async function PageHero({ photo, title, accent, children, tone = "teak", overlap }: Props) {
+  const { src, focus } = (await getSitePhotos()).one(photo);
   return (
     <section className={styles.hero} data-tone={tone} data-overlap={overlap || undefined}>
       <Image
-        src={buttWall}
+        src={src}
         alt=""
         fill
         preload
-        placeholder="blur"
+        placeholder={src.blurDataURL ? "blur" : "empty"}
         sizes="100vw"
         className={styles.image}
+        style={{ objectPosition: focus }}
       />
       <div className={styles.inner}>
         <h1 className={styles.title}>

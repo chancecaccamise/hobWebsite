@@ -11,6 +11,8 @@ import {
   CalendarOffIcon,
   ChevronDownIcon,
   DashboardIcon,
+  GlobeIcon,
+  ImageIcon,
   InboxIcon,
   MailIcon,
   MegaphoneIcon,
@@ -73,6 +75,11 @@ function NavLinks({ contactBadge, bookingsBadge, pathname }: Props & { pathname:
         { href: "/admin/products/categories", label: "Categories", icon: <TagIcon /> },
         { href: "/admin/products/shop-page", label: "Shop Page", icon: <TextIcon /> },
       ],
+    },
+    {
+      label: "Website",
+      icon: <GlobeIcon />,
+      items: [{ href: "/admin/photos", label: "Photos", icon: <ImageIcon /> }],
     },
     {
       label: "Marketing",

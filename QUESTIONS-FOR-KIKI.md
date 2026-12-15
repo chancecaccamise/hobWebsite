@@ -20,7 +20,7 @@ Things to go over together, all at once. Until then, the website stays as descri
 - [ ] **Is everyone pictured happy to be on the website?** Especially the couple in the elopement photos.
   - *For now:* all the photos from the document are up.
 - [ ] **What photo should go on the Butts Magazine page?** One spot there still says "Photo to come".
-  - *For now:* it shows a placeholder.
+  - *For now:* it shows a placeholder. You can add one yourself in the dashboard, under Website → Photos → Magazine.
 - [ ] **Can you write a line about The Mid-Century Mural Fever Dream?** The other rooms on the packages page each have one.
   - *For now:* it shows just the name and the photo.
 - [ ] **Do you have a photo of The Duchess After Dark?** Your description mentions a canopy and shell pink.

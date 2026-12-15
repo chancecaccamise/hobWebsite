@@ -7,7 +7,7 @@ import { FormCard } from "@/components/site/FormCard";
 import { HouseList } from "@/components/site/HouseRules";
 import { PageHero } from "@/components/site/PageHero";
 import { Photo } from "@/components/site/Photo";
-import opiumBedroom from "@/assets/opium-bedroom.jpg";
+import { getSitePhotos } from "@/lib/site-photos";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -17,10 +17,11 @@ export const metadata: Metadata = {
     "Book the House of Butts for your photoshoot, brandshoot, or film. Pick a package and an open time.",
 };
 
-export default function BookPage() {
+export default async function BookPage() {
+  const bedroom = (await getSitePhotos()).one("book-opium-bedroom");
   return (
     <>
-      <PageHero title="Your butt," accent="on the calendar." tone="navy" overlap>
+      <PageHero photo="book-banner" title="Your butt," accent="on the calendar." tone="navy" overlap>
         {payOnline ? (
           <p>
             Pick a package and an open time, pay securely, and the house is yours. No back-and-forth
@@ -56,8 +57,9 @@ export default function BookPage() {
           <aside className={styles.formAside}>
             <Photo
               label="The Opium Bedroom"
-              src={opiumBedroom}
-              alt="A model in a cream silk robe sits on the carved opium bed, arms raised to the canopy"
+              src={bedroom.src}
+              alt={bedroom.alt}
+              focus={bedroom.focus}
               caption="The Opium Bedroom"
               ratio="4 / 3"
               sizes="(min-width: 64rem) 30vw, 100vw"

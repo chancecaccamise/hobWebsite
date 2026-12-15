@@ -1,19 +1,26 @@
-import { startImageUpload } from "./actions";
+import type { PhotoUpload } from "@/lib/photo-storage";
 
 const MAX_SIDE = 2400;
 const MAX_BYTES = 10 * 1024 * 1024;
 
+/** For file inputs. Some browsers don't count iPhone photos (HEIC) as images. */
+export const PHOTO_TYPES = "image/*,.heic,.heif";
+
 /**
  * Gets a photo ready for the web and uploads it. Shrinking it first keeps
  * phone photos quick to upload, and drops hidden data such as the GPS
- * location. Returns the stored file's name; throws an Error whose message can
- * be shown to the admin.
+ * location. `start` is the Server Action that says where to upload to. Returns
+ * the stored file's name and size; throws an Error whose message can be shown
+ * to the admin.
  */
-export async function uploadImage(file: File): Promise<string> {
-  const photo = await shrink(file);
+export async function uploadPhoto(
+  file: File,
+  start: (contentType: string) => Promise<PhotoUpload>,
+): Promise<{ path: string; width: number; height: number }> {
+  const { blob: photo, width, height } = await shrink(file);
   if (photo.size > MAX_BYTES) throw new Error(`${file.name} is too big. Use a photo under 10 MB.`);
 
-  const upload = await startImageUpload(photo.type);
+  const upload = await start(photo.type);
   if ("error" in upload) throw new Error(upload.error);
 
   let response: Response;
@@ -35,16 +42,28 @@ export async function uploadImage(file: File): Promise<string> {
     console.error("Photo upload failed", response.status, await response.text().catch(() => ""));
     throw new Error(`${file.name} didn't upload. Please try again.`);
   }
-  return upload.path;
+  return { path: upload.path, width, height };
 }
 
-async function shrink(file: File): Promise<Blob> {
-  let bitmap: ImageBitmap;
+/** Opens a photo, turned the right way up. */
+async function open(file: File): Promise<ImageBitmap> {
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
+    // Only Safari opens iPhone photos (HEIC) by itself. The converter is
+    // large, so it's only loaded when there's one to convert.
+    try {
+      const { heicTo, isHeic } = await import("heic-to/next");
+      if (await isHeic(file)) return await heicTo({ blob: file, type: "bitmap" });
+    } catch (err) {
+      console.error("Couldn't convert the photo", err);
+    }
     throw new Error(`${file.name} can't be opened here. Save it as a JPG or PNG and try again.`);
   }
+}
+
+async function shrink(file: File) {
+  const bitmap = await open(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -57,5 +76,5 @@ async function shrink(file: File): Promise<Blob> {
   const type = file.type === "image/png" || file.type === "image/webp" ? "image/webp" : "image/jpeg";
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.88));
   if (!blob) throw new Error(`${file.name} couldn't be processed. Try a different photo.`);
-  return blob;
+  return { blob, width: canvas.width, height: canvas.height };
 }

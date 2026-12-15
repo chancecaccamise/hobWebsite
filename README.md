@@ -22,7 +22,7 @@ The site lives in [`src/app/(site)/`](src/app/(site)/), sharing a header and foo
 - **Booking hours:** [`src/config/booking.ts`](src/config/booking.ts): block length (2 hours), cleanup time after each booking (2 hours), opening hours, open days, notice needed and how far ahead the calendar goes.
 - **Navigation, tagline, location:** `site` in [`src/config/site.ts`](src/config/site.ts).
 - **Logo:** artwork from the logo deck (option 3 lettering, option 7 heart) in [`src/assets/brand/`](src/assets/brand/), rendered by [`Wordmark`](src/components/site/Wordmark.tsx). Each comes in `light` (for dark backgrounds) and `dark` ink.
-- **Photos:** every image slot is a [`Photo`](src/components/site/Photo.tsx) that shows a labelled placeholder until it gets a `src`. To add a real photo, put it in `src/assets/`, import it, and pass it as `src`; the label says which shot belongs there.
+- **Photos:** every photo on the website except the logos is changed in the admin dashboard. See [Photos](#photos) below.
 - **Butts Magazine:** logo and covers from the art kit are in [`src/assets/magazine/`](src/assets/magazine/). When the Substack is live, put its URL in `siteConfig.substack` in [`src/config/site.ts`](src/config/site.ts): **Read on Substack** buttons appear on `/magazine` and the home page, and "Coming soon" goes away.
 - **Bookings:** see [Bookings](#bookings) below.
 - **Signups:** the newsletter forms (footer, home page, magazine page) save to the `subscribers` table.
@@ -48,7 +48,6 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Configuration
 
 - **Site name, description, social links, admin time zone:** `siteConfig` in [`src/config/site.ts`](src/config/site.ts). Social links with an empty `href` are hidden.
-- **Home page photos:** in [`src/assets/home/`](src/assets/home/), listed with their descriptions at the top of [`src/app/(site)/page.tsx`](src/app/(site)/page.tsx). The hero is `tiki-crew.jpg`.
 - **House rules and legal notice:** the footer on every page reads them from [`src/config/house-rules.ts`](src/config/house-rules.ts).
 
 ## Supabase
@@ -57,7 +56,7 @@ Email signups and admin accounts live in [Supabase](https://supabase.com). Set `
 
 One-time setup in the Supabase dashboard:
 
-1. **Database:** open the SQL Editor and run each file in [`supabase/migrations/`](supabase/migrations/) in order (oldest first). They create the tables for signups, admins, messages, bookings and the shop, their row-level security policies, and the storage bucket for product photos.
+1. **Database:** open the SQL Editor and run each file in [`supabase/migrations/`](supabase/migrations/) in order (oldest first). They create the tables for signups, admins, messages, bookings, the shop and the website's photos, their row-level security policies, and the storage buckets for photos.
 2. **Auth URLs:** under Authentication → URL Configuration, set the Site URL to the production domain and add `http://localhost:3000/**` and `https://<your-domain>/**` to Redirect URLs, so confirmation emails link back to the right place.
 
 ## Forms
@@ -86,6 +85,7 @@ Only accounts you've granted access can see the dashboard:
 - `/admin/products`: the shop's products. Add, edit, duplicate, reorder, hide or delete them.
 - `/admin/products/categories`: the filters at the top of the shop.
 - `/admin/products/shop-page`: the shop's heading and intro, and the shipping & returns text shown on every product.
+- `/admin/photos`: the photos on each page of the website.
 - `/admin/email-list`: every email signup
 - `/admin/contact`: contact form messages, filterable by read status. Opening a message marks it read; messages can be marked unread or deleted.
 
@@ -131,9 +131,13 @@ src/
     SocialLinks.tsx     Social icons
   config/site.ts        Editable site content
   config/packages.ts    Packages and prices
+  config/photo-spots.ts Photos admins can change, and the originals
   lib/
     auth.ts             Admin session checks
     contact.ts          Contact form storage
+    site-photos.ts      Website photo storage: public reads, admin changes
+    site-photo-types.ts Website photo types, checks and cropping
+    photo-storage.ts    Upload links for photos
     products.ts         Shop storage: public reads, admin changes, photos
     product-input.ts    Checks what the product form sends
     product-types.ts    Shop types, limits and price formatting
@@ -142,6 +146,22 @@ src/
   proxy.ts              Refreshes sessions, guards /admin
 supabase/migrations/    Database schema
 ```
+
+## Photos
+
+Admins change the website's photos from **Admin → Website → Photos**, and changes show as soon as they're saved.
+
+**Setup:** run [`20261217000000_site_photos.sql`](supabase/migrations/20261217000000_site_photos.sql) in the Supabase SQL Editor. It creates the `site_photos` table and the `site-photos` storage bucket. Until it has run, the website shows its original photos and the dashboard page says what to run.
+
+How it works:
+
+- **Spots:** every place with a photo is listed in [`src/config/photo-spots.ts`](src/config/photo-spots.ts), with its original photos, how many it can have, and how the website crops it. To add one, list it there and show it on the page with `getSitePhotos()`.
+- **Originals:** these are in [`src/assets/`](src/assets/). A spot only has a row in `site_photos` once an admin changes it, and **Use original photo** deletes the row. If the database can't be reached, the website shows the originals.
+- **Focal point:** the part of the photo to keep in view when it's cropped (CSS `object-position`).
+- **Uploads:** shrunk in the browser to 2400 px, which also removes location data. iPhone photos (HEIC) are converted to JPG there too, with `heic-to`. Uploads no spot uses any more are deleted on the next save.
+- **Two admins at once:** works like the shop, below.
+
+The photo used when a link is shared is separate: see [`public/share.jpg`](public/share.jpg).
 
 ## Shop
 

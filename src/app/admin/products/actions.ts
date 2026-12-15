@@ -2,11 +2,17 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { createPhotoUpload, type PhotoUpload } from "@/lib/photo-storage";
 import { isUuid, parseProductInput } from "@/lib/product-input";
-import { PRODUCT_STATUSES, type ProductInput, type ProductStatus, type ShopSettings } from "@/lib/product-types";
+import {
+  IMAGE_BUCKET,
+  PRODUCT_STATUSES,
+  type ProductInput,
+  type ProductStatus,
+  type ShopSettings,
+} from "@/lib/product-types";
 import {
   addCategory,
-  createImageUpload,
   deleteCategory,
   deleteProduct,
   duplicateProduct,
@@ -82,17 +88,8 @@ export async function reorder(ids: string[]) {
   shopChanged();
 }
 
-export async function startImageUpload(
-  contentType: string,
-): Promise<{ path: string; uploadUrl: string } | { error: string }> {
-  try {
-    return await createImageUpload(String(contentType));
-  } catch (err) {
-    if (err instanceof ShopError) return { error: err.message };
-    if (isRedirect(err)) throw err;
-    console.error("Failed to start photo upload", err);
-    return { error: "The upload couldn't start. Please try again." };
-  }
+export async function startImageUpload(contentType: string): Promise<PhotoUpload> {
+  return createPhotoUpload(IMAGE_BUCKET, String(contentType));
 }
 
 export type FormState = { status: "idle" | "error" | "success"; message: string };
