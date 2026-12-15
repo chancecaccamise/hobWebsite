@@ -369,6 +369,11 @@
   color: var(--oxblood);
 }
 
+.proseBy {
+  margin-top: 1.5rem;
+  color: var(--oxblood);
+}
+
 .pullQuote {
   margin: 1.5rem 0;
   padding: 2rem 0;

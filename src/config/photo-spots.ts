@@ -135,7 +135,7 @@ const spots = {
       {
         key: "tiki-crew",
         src: tikiCrew,
-        alt: "Madame Kiki and nine friends in boxers, fur hats and streamers, draped around the tiki bar",
+        alt: "Madame Kiki Dy and nine friends in boxers, fur hats and streamers, draped around the tiki bar",
         focus: [42, 50],
       },
     ],
@@ -162,7 +162,7 @@ const spots = {
       {
         key: "boudoir",
         src: boudoir,
-        alt: "Madame Kiki in an open silk robe lounges in the carved opium bed, looking straight at you",
+        alt: "Madame Kiki Dy in an open silk robe lounges in the carved opium bed, looking straight at you",
         focus: [50, 40],
       },
     ],
@@ -179,7 +179,7 @@ const spots = {
       {
         key: "porch-pinch",
         src: porchPinch,
-        alt: "On the porch, Madame Kiki pinches a man in black briefs with a mannequin arm while another flashes his trench coat",
+        alt: "On the porch, Madame Kiki Dy pinches a man in black briefs with a mannequin arm while another flashes his trench coat",
       },
       {
         key: "life-ring",
@@ -194,7 +194,7 @@ const spots = {
       {
         key: "butt-wall-hug",
         src: buttWallHug,
-        alt: "Madame Kiki, arms flung wide, in front of a wall covered in painted butt prints",
+        alt: "Madame Kiki Dy, arms flung wide, in front of a wall covered in painted butt prints",
       },
       {
         key: "robe-throne",
@@ -209,7 +209,7 @@ const spots = {
       {
         key: "fuji-mural",
         src: fujiMural,
-        alt: "Madame Kiki sits cross-legged on a table in front of a mural of Mount Fuji and a woman drinking tea",
+        alt: "Madame Kiki Dy sits cross-legged on a table in front of a mural of Mount Fuji and a woman drinking tea",
       },
       {
         key: "sexton-3",
@@ -275,13 +275,13 @@ const spots = {
       {
         key: "vanity",
         src: vanity,
-        alt: "Madame Kiki in black lace and red beads, caught in the mirror of an antique vanity",
+        alt: "Madame Kiki Dy in black lace and red beads, caught in the mirror of an antique vanity",
         focus: [50, 35],
       },
       {
         key: "opium-bed-stretch",
         src: opiumBedStretch,
-        alt: "Madame Kiki in a long cream robe sits on the edge of the carved opium bed",
+        alt: "Madame Kiki Dy in a long cream robe sits on the edge of the carved opium bed",
       },
       {
         key: "dudeoir",
@@ -300,28 +300,28 @@ const spots = {
       {
         key: "elopement-bouquets",
         src: elopementBouquets,
-        alt: "Two grooms holding bouquets at the tiki bar, with Madame Kiki between them in a pope’s hat and crocheted bikini",
+        alt: "Two grooms holding bouquets at the tiki bar, with Madame Kiki Dy between them in a pope’s hat and crocheted bikini",
         focus: [50, 35],
       },
       {
         key: "elopement-kiss",
         src: elopementKiss,
-        alt: "The grooms kiss Madame Kiki on both cheeks in the tiki garden",
+        alt: "The grooms kiss Madame Kiki Dy on both cheeks in the tiki garden",
       },
       {
         key: "elopement-chandelier",
         src: elopementChandelier,
-        alt: "The newlyweds and Madame Kiki laugh under the chandelier by the opium bed",
+        alt: "The newlyweds and Madame Kiki Dy laugh under the chandelier by the opium bed",
       },
       {
         key: "elopement-officiant",
         src: elopementOfficiant,
-        alt: "Madame Kiki in a pope’s hat at the tiki bar at dusk",
+        alt: "Madame Kiki Dy in a pope’s hat at the tiki bar at dusk",
       },
       {
         key: "elopement-porch",
         src: elopementPorch,
-        alt: "Madame Kiki strikes a pose on the porch steps beside a smiling guest",
+        alt: "Madame Kiki Dy strikes a pose on the porch steps beside a smiling guest",
       },
     ],
   },
@@ -334,7 +334,7 @@ const spots = {
       {
         key: "paint-bottle",
         src: paintBottle,
-        alt: "Madame Kiki peeks over a giant paint bottle labelled Nature’s Pigments",
+        alt: "Madame Kiki Dy peeks over a giant paint bottle labelled Nature’s Pigments",
         focus: [50, 45],
       },
       {
@@ -346,7 +346,7 @@ const spots = {
       {
         key: "spray-can",
         src: sprayCan,
-        alt: "Madame Kiki grimaces beside the half-covered tiki bar, spray can in hand",
+        alt: "Madame Kiki Dy grimaces beside the half-covered tiki bar, spray can in hand",
         focus: [50, 65],
       },
     ],
@@ -354,15 +354,15 @@ const spots = {
   "home-kiki": {
     ...one,
     page: "home",
-    label: "Madame Kiki",
-    where: "Beside “Photographer with a wild idea?” The caption stays “Madame Kiki”.",
+    label: "Madame Kiki Dy",
+    where: "Beside “Photographer with a wild idea?” The caption stays “Madame Kiki Dy”.",
     crop: [{ label: "On the website", ratio: 3 / 4 }],
     sharpWidth: 700,
     originals: [
       {
         key: "kiki-tiki-bar",
         src: kikiTikiBar,
-        alt: "Madame Kiki at the tiki bar in black lace and feathers, goblet in hand, peering over her sunglasses",
+        alt: "Madame Kiki Dy at the tiki bar in black lace and feathers, goblet in hand, peering over her sunglasses",
         focus: [50, 60],
       },
     ],
@@ -418,7 +418,7 @@ const spots = {
       {
         key: "opium-bed-stretch",
         src: opiumBedStretch,
-        alt: "Madame Kiki in a long cream robe sits on the edge of the carved opium bed, under a glass chandelier",
+        alt: "Madame Kiki Dy in a long cream robe sits on the edge of the carved opium bed, under a glass chandelier",
       },
     ],
   },
@@ -433,7 +433,7 @@ const spots = {
       {
         key: "vanity",
         src: vanity,
-        alt: "Madame Kiki in black lace and red beads, caught in the mirror of an antique vanity",
+        alt: "Madame Kiki Dy in black lace and red beads, caught in the mirror of an antique vanity",
         focus: [50, 35],
       },
     ],
@@ -449,7 +449,7 @@ const spots = {
       {
         key: "mural-room",
         src: muralRoom,
-        alt: "Madame Kiki sits cross-legged on a table between green leather booths, in front of a mural of Mount Fuji and a woman with a teacup",
+        alt: "Madame Kiki Dy sits cross-legged on a table between green leather booths, in front of a mural of Mount Fuji and a woman with a teacup",
         // Keeps both Kiki and the woman in the mural in the upright crop.
         focus: [67, 50],
       },
@@ -494,7 +494,7 @@ const spots = {
   "contact-kiki": {
     ...one,
     page: "contact",
-    label: "Madame Kiki",
+    label: "Madame Kiki Dy",
     where: "Under “Meet the residents”.",
     crop: UPRIGHT,
     sharpWidth: 600,
@@ -502,7 +502,7 @@ const spots = {
       {
         key: "kiki",
         src: kiki,
-        alt: "Madame Kiki in tie-dye overalls, holding a mannequin arm and a bottle of stout",
+        alt: "Madame Kiki Dy in tie-dye overalls, holding a mannequin arm and a bottle of stout",
         focus: [50, 25],
       },
     ],

@@ -93,7 +93,7 @@ export function PhotoDetails({ id, photo, index, heading, uploading, onChange, o
             type="text"
             value={photo.alt}
             maxLength={MAX_ALT}
-            placeholder="e.g. Madame Kiki in a red robe lounges on the opium bed"
+            placeholder="e.g. Madame Kiki Dy in a red robe lounges on the opium bed"
             onChange={(event) => onChange({ alt: event.target.value })}
           />
         </label>

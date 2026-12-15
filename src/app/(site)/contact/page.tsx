@@ -64,12 +64,12 @@ export default async function ContactPage() {
               <p className={styles.asideLabel}>Meet the residents</p>
               <div className={styles.polaroids}>
                 <Photo
-                  label="Madame Kiki"
+                  label="Madame Kiki Dy"
                   src={kiki.src}
                   alt={kiki.alt}
                   focus={kiki.focus}
                   ratio="4 / 5"
-                  caption="Madame Kiki"
+                  caption="Madame Kiki Dy"
                   sizes="(min-width: 64rem) 14vw, 45vw"
                   className={styles.polaroid}
                 />

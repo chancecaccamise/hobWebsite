@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { site, siteConfig } from "@/config/site";
+import { Attribution } from "@/components/site/Attribution";
 import { BrainBrothelEssay } from "@/components/site/BrainBrothelEssay";
 import { ButtonLink } from "@/components/site/ButtonLink";
 import { HouseRules } from "@/components/site/HouseRules";
@@ -68,7 +69,7 @@ const services: {
   {
     title: "Gay Elopements",
     body: [
-      "Madame Kiki is also ordained! House of Butts can give you Vegas kitsch with Savannah class. Kiki will dress for your occasion (no request is too outlandish — crocheted American star bikini with a pope’s hat? Been there, done that) and use her tenure as an award-winning journalist to tailor a ceremony to your taste, tales, and wit. Where else can you elope in not one but two opium beds?",
+      "Madame Kiki Dy is also ordained! House of Butts can give you Vegas kitsch with Savannah class. Kiki will dress for your occasion (no request is too outlandish — crocheted American star bikini with a pope’s hat? Been there, done that) and use her tenure as an award-winning journalist to tailor a ceremony to your taste, tales, and wit. Where else can you elope in not one but two opium beds?",
     ],
     photos: "home-elopements",
     link: { href: "/contact?about=elopement", label: "Plan your elopement" },
@@ -140,7 +141,7 @@ export default async function Home() {
         <div className={`${styles.container} ${styles.introGrid}`}>
           <div className={styles.introColumn}>
             <h2 id="intro-heading" className={styles.introLead}>
-              For five years, Madame Kiki&rsquo;s home has been a revolving door of deviants,
+              For five years, Madame Kiki Dy&rsquo;s home has been a revolving door of deviants,
               diplomats, and dignitaries.
             </h2>
             <div>
@@ -167,7 +168,7 @@ export default async function Home() {
               the answers for the keister of questions live in our in-home and online brain brothels.
             </p>
             <p>
-              But don&rsquo;t despair &mdash; A select few will be anointed by Madame Kiki to
+              But don&rsquo;t despair &mdash; A select few will be anointed by Madame Kiki Dy to
               immortalize their butt forevermore in the House of Butts.
             </p>
           </div>
@@ -186,10 +187,11 @@ export default async function Home() {
           style={{ objectPosition: manifesto.focus }}
         />
         <div className={styles.container}>
-          <p className={styles.manifestoLine}>
-            The world is filled with too many assholes
-            <em> and not enough ass.</em>
-          </p>
+          <blockquote className={styles.manifestoLine}>
+            &ldquo;The world is filled with too many assholes
+            <em> and not enough ass.&rdquo;</em>
+          </blockquote>
+          <Attribution />
           <p className={styles.manifestoBody}>
             To fix this, the House of Butts is now available to book for your photoshoots,
             brandshoots, film, and intellectual curiosities.
@@ -219,7 +221,7 @@ export default async function Home() {
         <div className={styles.container}>
           <div className={styles.peekHead}>
             <Photo
-              label="Madame Kiki in the opium bed"
+              label="Madame Kiki Dy in the opium bed"
               src={peek.src}
               alt={peek.alt}
               ratio="4 / 5"
@@ -296,22 +298,23 @@ export default async function Home() {
             <SectionHeading
               id="models-heading"
               tone="light"
-              accent="Our live-in models have flexible schedules, limbs, and morals."
+              accent="“Our live-in models have flexible schedules, limbs, and morals.”"
             >
               Photographer with a wild idea?
             </SectionHeading>
+            <Attribution />
             <ButtonLink href="/contact" tone="light">
               Tell us your idea
             </ButtonLink>
           </div>
           <div className={styles.modelsPhotos}>
             <Photo
-              label="Madame Kiki"
+              label="Madame Kiki Dy"
               src={kiki.src}
               alt={kiki.alt}
               focus={kiki.focus}
               ratio="3 / 4"
-              caption="Madame Kiki"
+              caption="Madame Kiki Dy"
               sizes="(min-width: 56rem) 25vw, 50vw"
             />
             <Photo

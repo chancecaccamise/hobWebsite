@@ -43,5 +43,5 @@ export const shareImage = {
   url: "/share.jpg",
   width: 1200,
   height: 630,
-  alt: "Madame Kiki and friends at the House of Butts tiki bar",
+  alt: "Madame Kiki Dy and friends at the House of Butts tiki bar",
 };
