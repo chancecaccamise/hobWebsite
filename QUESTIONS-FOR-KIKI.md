@@ -41,6 +41,12 @@ Things to go over together, all at once. Until then, the website stays as descri
 - [ ] **Should the rules still say "daytime only"?** Bookings now run into the evening, but the packages page, the booking page and the footer all say the house is for daytime productions only.
   - *For now:* bookings run from 9 AM to 10 PM, every day, so the last one starts at 8 PM. The rules are as written.
 
+- [ ] **Do we charge sales tax?** Worth asking an accountant, especially for packages with prints or a calendar.
+  - *For now:* invoices charge the package price with no tax added.
+
+- [ ] **Can the website email customers for you?** They'd get their invoice, the house rules and booking updates automatically, and later their contract. If yes, what address should the emails come from (we suggest bookings@houseofbutts.com), and which inbox should replies go to?
+  - *For now:* customers don't get any emails from the website. We send them the invoice link and the house rules by hand. The plan is in [CUSTOMER-EMAILS.md](CUSTOMER-EMAILS.md).
+
 ## Answered
 
 Move questions here with the answer once they're settled.

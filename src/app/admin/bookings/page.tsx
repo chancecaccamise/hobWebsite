@@ -2,21 +2,23 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { payOnline } from "@/config/booking";
 import { formatBlock, formatShortDay } from "@/lib/booking-time";
-import { formatAmount, getBookingCounts, listBookings, type BookingFilter } from "@/lib/bookings";
+import { checkUnpaidInvoices, formatAmount, getBookingCounts, listBookings, type BookingFilter } from "@/lib/bookings";
 import { formatDateTime, parsePage } from "../_components/format";
-import { CalendarOffIcon } from "../_components/icons";
+import { CalendarOffIcon, PlusIcon } from "../_components/icons";
 import { Pagination } from "../_components/Pagination";
+import { RefreshOnReturn } from "./RefreshOnReturn";
 import { BookingStatusBadge } from "./StatusBadge";
 import styles from "../admin.module.css";
 
 const PAGE_SIZE = 25;
 const FILTERS: { value: BookingFilter; label: string; empty: string }[] = [
   { value: "requests", label: "Requests", empty: "No requests waiting. You're all caught up." },
+  { value: "awaiting", label: "Awaiting payment", empty: "Nobody owes anything right now." },
   { value: "upcoming", label: "Upcoming", empty: "No upcoming bookings yet." },
   { value: "past", label: "Past", empty: "No past bookings yet." },
   { value: "declined", label: "Declined", empty: "No declined requests." },
   { value: "cancelled", label: "Cancelled", empty: "No cancelled bookings." },
-  { value: "unpaid", label: "Abandoned checkouts", empty: "No abandoned checkouts." },
+  { value: "unpaid", label: "Never paid", empty: "No unpaid bookings." },
 ];
 const DEFAULT_FILTER: BookingFilter = "requests";
 
@@ -33,28 +35,37 @@ async function Bookings({ searchParams }: Pick<PageProps<"/admin/bookings">, "se
   const filter = FILTERS.find((f) => f.value === params.filter) ?? FILTERS[0];
   const page = parsePage(params.page);
 
+  await checkUnpaidInvoices();
   const [counts, { bookings, total }] = await Promise.all([
     getBookingCounts(),
     listBookings(filter.value, page, PAGE_SIZE),
   ]);
   const filterHref = (value: BookingFilter) =>
     value === DEFAULT_FILTER ? "/admin/bookings" : `/admin/bookings?filter=${value}`;
-  // Abandoned checkouts only happen when customers pay online.
+  // Invoices not paid in time, and checkouts left unfinished when customers
+  // pay online. Hidden until there's one.
   const shown = FILTERS.filter((f) => f.value !== "unpaid" || payOnline || counts.unpaid > 0);
 
   return (
     <>
+      {counts.awaiting > 0 && <RefreshOnReturn />}
       <header className={styles.pageHeader}>
         <div>
           <h1 className={styles.title}>Bookings</h1>
           <p className={styles.subtitle}>
-            Bookings and requests from the website. Each one holds the whole house for its time.
+            Bookings and requests, from the website or added by you. Each one holds the whole house for its time.
           </p>
         </div>
-        <Link href="/admin/bookings/blocked" className={styles.outlineButton}>
-          <CalendarOffIcon />
-          Block off time
-        </Link>
+        <div className={styles.messageActions}>
+          <Link href="/admin/bookings/new" className={styles.primaryButton}>
+            <PlusIcon />
+            Add a booking
+          </Link>
+          <Link href="/admin/bookings/blocked" className={styles.outlineButton}>
+            <CalendarOffIcon />
+            Block off time
+          </Link>
+        </div>
       </header>
 
       <div className={styles.filters}>

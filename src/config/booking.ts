@@ -34,13 +34,22 @@ export const bookingConfig = {
    */
   checkoutMinutes: 30,
 
+  /**
+   * How long a customer has to pay their invoice once a request is approved:
+   * `hours`, or until `hoursBeforeStart` before the booking if that's sooner,
+   * but always at least `minHours`. An admin can pick something else when
+   * approving. Unpaid bookings go back on the calendar.
+   */
+  payment: { hours: 48, hoursBeforeStart: 24, minHours: 4 },
+
   currency: "usd",
 
   /**
    * How a booking is made:
    * - "request": the customer requests a time, which is held while an admin
-   *   approves or declines it in the dashboard. Contracts and invoicing are
-   *   handled personally. Used while renovations are underway.
+   *   approves or declines it in the dashboard. Approving emails the customer
+   *   an invoice; contracts are handled personally. Used while renovations are
+   *   underway.
    * - "payOnline": the customer pays in Stripe Checkout and the booking is
    *   confirmed as soon as payment goes through. Needs the Stripe keys (see
    *   README → Bookings).

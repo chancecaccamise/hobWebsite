@@ -14,3 +14,21 @@ export function stripe() {
 export function stripeConfigured() {
   return Boolean(process.env.STRIPE_SECRET_KEY && process.env.SUPABASE_SECRET_KEY);
 }
+
+/** Test keys take no real money, and Stripe doesn't email test invoices. */
+export function stripeTestMode() {
+  return /^[a-z]+_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+}
+
+/**
+ * Whether approving a booking can send an invoice. Never with a test key on
+ * the live website, where a real customer would get nothing they can pay.
+ */
+export function invoicingReady() {
+  return stripeConfigured() && !(stripeTestMode() && process.env.VERCEL_ENV === "production");
+}
+
+/** Whether Stripe can tell the website about payments (/api/stripe/webhook). */
+export function webhookConfigured() {
+  return Boolean(process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_"));
+}

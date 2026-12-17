@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // something new or using a new service, update this page with it.
 export default function PrivacyPage() {
   return (
-    <PolicyPage title="Privacy" accent="policy." updated="December 14, 2026">
+    <PolicyPage title="Privacy" accent="policy." updated="December 16, 2026">
       <p>
         We may be cheeky, but not with your information. This page explains what House of Butts LLC
         (&ldquo;we&rdquo;) collects through this website, what we do with it, and how to have it
@@ -60,6 +60,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Stripe</strong> handles payments.
+        </li>
+        <li>
+          <strong>Resend</strong> delivers the emails we send you about your booking.
         </li>
       </ul>
       <p>We may also share information if the law requires it.</p>

@@ -80,7 +80,8 @@ All forms submit to Server Actions in [`src/app/actions.ts`](src/app/actions.ts)
 Only accounts you've granted access can see the dashboard:
 
 - `/admin`: totals, requests to review, the next bookings, and the latest signups and messages. **View website** in the sidebar opens the site.
-- `/admin/bookings`: requests to approve or decline, then upcoming, past, declined and cancelled bookings. Open one to approve or decline it, email the customer, mark it paid, see the payment in Stripe, or cancel it (with an optional full refund).
+- `/admin/bookings`: requests to approve or decline, then bookings awaiting payment, upcoming, past, declined and cancelled. Open one to approve it and send the invoice, send a new invoice, move it to another time, email the customer, mark it paid, see the payment in Stripe, or cancel it (with an optional full refund).
+- `/admin/bookings/new`: add a booking by hand, e.g. an elopement or bespoke request. **Make a booking** on a contact message opens it filled in.
 - `/admin/bookings/blocked`: block off days or hours so they can't be booked.
 - `/admin/products`: the shop's products. Add, edit, duplicate, reorder, hide or delete them.
 - `/admin/products/categories`: the filters at the top of the shop.
@@ -186,22 +187,64 @@ Customers pick a package, then a day and start time from the calendar (each book
 
 What happens next depends on the `NEXT_PUBLIC_BOOKING_MODE` environment variable (`request` if it isn't set):
 
-- **`request`:** the customer sends a **request**, which holds the time. It appears in the admin under **Bookings → Requests** (with a badge in the sidebar) and the owner gets a Formspree email. Open it and **Approve** (the booking is confirmed; then send the contract and invoice yourself) or **Decline** (the time goes back on the calendar). The customer isn't emailed automatically either way. Once the invoice is paid, click **Mark as paid**. Packages without a price can be requested; the rate shows as "To be confirmed".
+- **`request`:** the customer sends a **request**, which holds the time. It appears in the admin under **Bookings → Requests** (with a badge in the sidebar) and the owner gets a Formspree email. Open it and **Approve & send invoice** (see [Invoices](#invoices)) or **Decline** (the time goes back on the calendar; the customer isn't emailed). Contracts are still sent by hand. Packages without a price can be requested; the rate shows as "To be confirmed".
 - **`payOnline`:** the last step becomes **Pay & book** and sends the customer to Stripe Checkout. The slot is held for 30 minutes while they pay, released if they back out, and confirmed when Stripe reports the payment. Stripe emails the receipt. Packages need a price to be bookable.
 
 Everything lives in [`src/lib/bookings.ts`](src/lib/bookings.ts); the calendar reads `/api/availability`, which only ever returns times.
 
 ### Setup
 
-1. **Database:** run each bookings migration in the Supabase SQL Editor, in order: [`20261208000000_bookings.sql`](supabase/migrations/20261208000000_bookings.sql), then [`20261209000000_booking_requests.sql`](supabase/migrations/20261209000000_booking_requests.sql), then [`20261210000000_cleanup_time.sql`](supabase/migrations/20261210000000_cleanup_time.sql).
+1. **Database:** run each bookings migration in the Supabase SQL Editor, in order: [`20261208000000_bookings.sql`](supabase/migrations/20261208000000_bookings.sql), then [`20261209000000_booking_requests.sql`](supabase/migrations/20261209000000_booking_requests.sql), then [`20261210000000_cleanup_time.sql`](supabase/migrations/20261210000000_cleanup_time.sql), then [`20261218000000_booking_invoices.sql`](supabase/migrations/20261218000000_booking_invoices.sql).
 2. **Supabase secret key:** Project Settings → API Keys → secret key, as `SUPABASE_SECRET_KEY` in `.env.local` and Vercel. The site uses it on the server to check availability and save bookings. Never expose it to the browser.
 3. **Prices (optional for requests):** set a `price` for each package in [`src/config/packages.ts`](src/config/packages.ts).
+
+### Adding and moving bookings
+
+**Add a booking** (or **Make a booking** on a contact message) is for anything arranged outside the booking page, like elopements and bespoke requests. It starts as a request that holds its time, so it's approved and invoiced like any other. Admins can pick any hour and up to 12 hours, with no minimum notice, but not a time that overlaps another booking (cleanup included) or a blocked time.
+
+**Move this booking** works on requests, unpaid and confirmed bookings. A payment stays with the booking. An unpaid invoice names the old time, so it's replaced with a new one and the time to pay starts again.
+
+### Invoices
+
+In `request` mode, **Approve & send invoice** creates an invoice in Stripe and emails it to the customer (see [Customer emails](#customer-emails)), who pays the full amount on Stripe's page. When approving you can change the amount, the time to pay, and add a message.
+
+1. **Awaiting payment:** the time is held until the deadline. Usually that's 48 hours, or 24 hours before the booking if that's sooner, but always at least 4 hours (`payment` in [`src/config/booking.ts`](src/config/booking.ts)).
+2. **Paid:** Stripe tells the website, the booking becomes confirmed and moves to **Upcoming** as "Paid · upcoming", and the owner gets a Formspree email. Paid another way, like cash? Click **Mark as paid**, which closes the invoice.
+3. **Not paid in time:** the calendar shows the time as open again. The invoice is cancelled before anyone else can book the time, so nobody pays for a time they've lost. **Send new invoice** brings the booking back if the time is still free.
+
+**Send new invoice** also replaces an unpaid one, to change the price or give more time. Sales tax isn't added to invoices.
+
+If Stripe isn't set up, approving works as before: it confirms the booking straight away and you send the invoice yourself. The live website also does this with a Stripe **test** key, so a real customer never gets a test invoice.
+
+**Setup**
+
+1. **Database:** run [`20261218000000_booking_invoices.sql`](supabase/migrations/20261218000000_booking_invoices.sql) **before** deploying this version; booking pages don't work without it.
+2. **Stripe key:** Developers → API keys → secret key, as `STRIPE_SECRET_KEY`: a `sk_live_…` key in Vercel (Production), a `sk_test_…` key everywhere else.
+3. **Stripe webhook:** Developers → Webhooks → add endpoint `https://www.houseofbutts.com/api/stripe/webhook` with the event `invoice.paid`. Put its signing secret (`whsec_…`, not an API key) in `STRIPE_WEBHOOK_SECRET`. Without it, a payment is only noticed when an admin opens the dashboard, the bookings list or the booking, which all check with Stripe.
+4. **Daily cleanup:** set `CRON_SECRET` in Vercel to a long random value. Once a day Vercel cancels overdue invoices ([`vercel.json`](vercel.json)); it also happens whenever someone books.
+5. **In Stripe:** add the logo and colors (Settings → Branding), and turn on receipts for successful payments (Settings → Customer emails).
+
+### Customer emails
+
+Approving a booking emails the customer their invoice: a Pay button, the PDF, the deadline, what happens next and the house rules. **Send new invoice** emails the new one, and **Email it again** sends a reminder. The website sends these through [Resend](https://resend.com), not Stripe. The wording is in [`src/lib/booking-emails.ts`](src/lib/booking-emails.ts) and the pictures in [`src/assets/email/`](src/assets/email/). The other emails still to build are in [`CUSTOMER-EMAILS.md`](CUSTOMER-EMAILS.md).
+
+The booking page only says an invoice was emailed once Resend has accepted it.
+
+**To test:** set `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_TEST_TO` in `.env.local`. `EMAIL_TEST_TO` lists your own inboxes, separated by commas; with a Stripe test key, emails only go to those. (The address on your Resend account also works, from Resend's test sender.) Use one of them on a test booking, and pay with the test card below.
+
+**To go live**
+
+1. **Domain:** `houseofbutts.com` is verified in Resend (done December 16, 2026). Keep its DNS records: `resend._domainkey`, `send` and `rsend`.
+2. In Vercel (Production), set `RESEND_API_KEY`, `EMAIL_FROM` (like `House of Butts <bookings@houseofbutts.com>`) and `EMAIL_REPLY_TO` (the inbox that gets customers' replies).
+3. Use a live Stripe key. With a test key, emails stay in test mode.
+
+Until all of these are set, the live website lets Stripe email its own plain invoice instead.
 
 ### Turning on online payment
 
 1. Give every package a price.
 2. **Stripe keys:** Developers → API keys → secret key, as `STRIPE_SECRET_KEY` (start with `sk_test_…`).
-3. **Stripe webhook:** Developers → Webhooks → add endpoint `https://<your-domain>/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+3. **Stripe webhook:** Developers → Webhooks → add endpoint `https://<your-domain>/api/stripe/webhook` with the events `invoice.paid`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 4. **Receipts:** in Stripe, Settings → Customer emails, turn on "Successful payments".
 5. Set `NEXT_PUBLIC_BOOKING_MODE=payOnline`, then redeploy (or restart the dev server).
 

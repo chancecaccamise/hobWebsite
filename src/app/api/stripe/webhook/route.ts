@@ -1,10 +1,10 @@
 import type Stripe from "stripe";
-import { confirmCheckoutSession, releaseCheckoutSession } from "@/lib/bookings";
+import { confirmCheckoutSession, confirmInvoicePayment, releaseCheckoutSession } from "@/lib/bookings";
 import { stripe } from "@/lib/stripe";
 
 /**
  * Stripe webhook. Point an endpoint at https://<your-domain>/api/stripe/webhook
- * with these events: checkout.session.completed,
+ * with these events: invoice.paid, checkout.session.completed,
  * checkout.session.async_payment_succeeded, checkout.session.async_payment_failed,
  * checkout.session.expired. Its signing secret goes in STRIPE_WEBHOOK_SECRET.
  */
@@ -23,6 +23,9 @@ export async function POST(request: Request) {
 
   try {
     switch (event.type) {
+      case "invoice.paid":
+        await confirmInvoicePayment(event.data.object.id);
+        break;
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded":
         await confirmCheckoutSession(event.data.object.id);

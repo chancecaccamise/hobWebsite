@@ -7,14 +7,26 @@ import {
   bookingWindow,
   formatBlock,
   formatDay,
+  formatShortDay,
   heldUntil,
   openStarts,
   parseDayKey,
+  paymentDeadline,
   zonedTime,
   type BusyRange,
 } from "@/lib/booking-time";
+import { invoiceEmail, type InvoiceEmailKind } from "@/lib/booking-emails";
+import { EmailError, emailMode, sendEmail } from "@/lib/email";
 import { sendContactToFormspree } from "@/lib/formspree";
-import { stripe } from "@/lib/stripe";
+import {
+  closeInvoice,
+  createInvoice,
+  emailInvoiceFromStripe,
+  getInvoiceForEmail,
+  getInvoicePayment,
+  markInvoicePaidElsewhere,
+} from "@/lib/invoices";
+import { invoicingReady, stripe, stripeConfigured, stripeTestMode } from "@/lib/stripe";
 import { stripePriceFor } from "@/lib/stripe-packages";
 import { toError } from "@/lib/supabase/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -22,11 +34,12 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 /**
  * requested: waiting for an admin to approve or decline (request mode)
+ * approved: invoice sent; the time is held until paymentDueAt
  * pending: holding the time while the customer pays in Stripe (payOnline mode)
- * confirmed: approved or paid; the time is theirs
+ * confirmed: paid, or approved without an invoice; the time is theirs
  * declined / expired / cancelled: no longer holds the time
  */
-export type BookingStatus = "requested" | "pending" | "confirmed" | "declined" | "expired" | "cancelled";
+export type BookingStatus = "requested" | "approved" | "pending" | "confirmed" | "declined" | "expired" | "cancelled";
 
 export type Booking = {
   id: string;
@@ -48,6 +61,13 @@ export type Booking = {
   currency: string;
   stripeCheckoutSessionId: string | null;
   stripePaymentIntentId: string | null;
+  /** The latest invoice sent for it. */
+  stripeInvoiceId: string | null;
+  invoiceNumber: string | null;
+  /** Stripe's page where the customer views and pays the invoice. */
+  invoiceUrl: string | null;
+  invoiceSentAt: string | null;
+  paymentDueAt: string | null;
   paidAt: string | null;
   cancelledAt: string | null;
   refundedAt: string | null;
@@ -75,6 +95,11 @@ type Row = {
   currency: string;
   stripe_checkout_session_id: string | null;
   stripe_payment_intent_id: string | null;
+  stripe_invoice_id: string | null;
+  invoice_number: string | null;
+  invoice_url: string | null;
+  invoice_sent_at: string | null;
+  payment_due_at: string | null;
   paid_at: string | null;
   cancelled_at: string | null;
   refunded_at: string | null;
@@ -85,7 +110,7 @@ type Row = {
 };
 
 const COLUMNS =
-  "id, package_slug, package_name, starts_at, ends_at, held_until, status, name, email, phone, shoot_type, group_size, notes, amount_cents, currency, stripe_checkout_session_id, stripe_payment_intent_id, paid_at, cancelled_at, refunded_at, approved_at, declined_at, admin_note, created_at";
+  "id, package_slug, package_name, starts_at, ends_at, held_until, status, name, email, phone, shoot_type, group_size, notes, amount_cents, currency, stripe_checkout_session_id, stripe_payment_intent_id, stripe_invoice_id, invoice_number, invoice_url, invoice_sent_at, payment_due_at, paid_at, cancelled_at, refunded_at, approved_at, declined_at, admin_note, created_at";
 
 function fromRow(row: Row): Booking {
   return {
@@ -106,6 +131,11 @@ function fromRow(row: Row): Booking {
     currency: row.currency,
     stripeCheckoutSessionId: row.stripe_checkout_session_id,
     stripePaymentIntentId: row.stripe_payment_intent_id,
+    stripeInvoiceId: row.stripe_invoice_id,
+    invoiceNumber: row.invoice_number,
+    invoiceUrl: row.invoice_url,
+    invoiceSentAt: row.invoice_sent_at,
+    paymentDueAt: row.payment_due_at,
     paidAt: row.paid_at,
     cancelledAt: row.cancelled_at,
     refundedAt: row.refunded_at,
@@ -201,6 +231,7 @@ function bookingArgs(input: NewBooking, status: "requested" | "pending", holdExp
  * in the meantime.
  */
 export async function requestBooking(input: NewBooking): Promise<Booking | null> {
+  await releaseUnpaidBookings();
   const supabase = createServiceClient();
   const { data: bookingId, error } = await supabase.rpc("create_booking", bookingArgs(input, "requested", null));
   if (error) throw toError(error);
@@ -222,6 +253,7 @@ export async function createCheckout(
   pkg: ShootPackage,
   origin: string,
 ): Promise<string | null> {
+  await releaseUnpaidBookings();
   const supabase = createServiceClient();
   // One extra minute so Stripe's 30-minute minimum is met however long the
   // request takes to arrive.
@@ -405,7 +437,7 @@ async function notifyNewBooking(booking: Booking) {
   const price = booking.amountCents === null ? "price to be confirmed" : formatAmount(booking.amountCents, booking.currency);
   const headline =
     booking.status === "requested"
-      ? `New booking request for ${booking.packageName} (${price}). Approve or decline it in the admin dashboard under Bookings → Requests, then send the contract and invoice.`
+      ? `New booking request for ${booking.packageName} (${price}). Approve or decline it in the admin dashboard under Bookings → Requests.`
       : `${booking.packageName} is booked and paid (${price}).`;
   try {
     await sendContactToFormspree({
@@ -429,9 +461,84 @@ async function notifyNewBooking(booking: Booking) {
   }
 }
 
+// Invoices
+
+/**
+ * Records a paid invoice as a confirmed booking. Safe to call more than once
+ * (Stripe's webhook and the dashboard both do). Returns the booking if this
+ * call confirmed it; invoices that aren't for a booking, or aren't paid, are
+ * ignored.
+ */
+export async function confirmInvoicePayment(invoiceId: string): Promise<Booking | null> {
+  const payment = await getInvoicePayment(invoiceId);
+  if (!payment?.bookingId) return null;
+
+  const { data, error } = await createServiceClient()
+    .from("bookings")
+    .update({
+      status: "confirmed",
+      paid_at: payment.paidAt.toISOString(),
+      stripe_payment_intent_id: payment.paymentIntentId,
+    })
+    .eq("id", payment.bookingId)
+    .eq("stripe_invoice_id", invoiceId)
+    .eq("status", "approved")
+    .select(COLUMNS)
+    .maybeSingle();
+  if (error) throw toError(error);
+  if (!data) return null;
+  // Only the call that actually flipped the status sends the notification.
+  const confirmed = fromRow(data as Row);
+  await notifyNewBooking(confirmed);
+  return confirmed;
+}
+
+/**
+ * Puts approved bookings whose payment is overdue back on the calendar. Each
+ * invoice is cancelled first, so it can't be paid once the time is free; if
+ * that fails, the booking keeps its time until the next try. Runs before
+ * every new booking and once a day (/api/cron/release-unpaid).
+ */
+export async function releaseUnpaidBookings(exceptId?: string) {
+  const supabase = createServiceClient();
+  let overdue = supabase
+    .from("bookings")
+    .select("id, stripe_invoice_id")
+    .eq("status", "approved")
+    .lte("payment_due_at", new Date().toISOString())
+    .limit(50);
+  if (exceptId) overdue = overdue.neq("id", exceptId);
+  const { data, error } = await overdue;
+  if (error) {
+    console.error("Couldn't look for overdue bookings", error.message);
+    return;
+  }
+
+  for (const row of data as { id: string; stripe_invoice_id: string }[]) {
+    try {
+      if ((await closeInvoice(row.stripe_invoice_id)) === "paid") {
+        await confirmInvoicePayment(row.stripe_invoice_id);
+        continue;
+      }
+      const { error: expireError } = await supabase
+        .from("bookings")
+        .update({ status: "expired" })
+        .eq("id", row.id)
+        .eq("stripe_invoice_id", row.stripe_invoice_id)
+        .eq("status", "approved");
+      if (expireError) throw toError(expireError);
+    } catch (err) {
+      console.error("Couldn't release an overdue booking", row.id, err);
+    }
+  }
+}
+
 // Admin. Reads use the admin's own session, so row-level security applies.
 
-export type BookingFilter = "requests" | "upcoming" | "past" | "declined" | "cancelled" | "unpaid";
+export type BookingFilter = "requests" | "awaiting" | "upcoming" | "past" | "declined" | "cancelled" | "unpaid";
+
+/** Invoiced and not paid yet, or approved without an invoice and not marked as paid. */
+const AWAITING_PAYMENT = "status.eq.approved,and(status.eq.confirmed,paid_at.is.null)";
 
 export async function listBookings(filter: BookingFilter, page: number, pageSize: number) {
   const supabase = await createClient();
@@ -441,6 +548,8 @@ export async function listBookings(filter: BookingFilter, page: number, pageSize
   let query = supabase.from("bookings").select(COLUMNS, { count: "exact" }).range(from, from + pageSize - 1);
   if (filter === "requests") {
     query = query.eq("status", "requested").order("starts_at", { ascending: true });
+  } else if (filter === "awaiting") {
+    query = query.or(AWAITING_PAYMENT).order("starts_at", { ascending: true });
   } else if (filter === "declined") {
     query = query.eq("status", "declined").order("starts_at", { ascending: false });
   } else if (filter === "upcoming") {
@@ -460,7 +569,7 @@ export async function listBookings(filter: BookingFilter, page: number, pageSize
 }
 
 export async function getBookingCounts(): Promise<
-  Record<BookingFilter, number> & { thisWeek: number; awaitingPayment: number }
+  Record<BookingFilter, number> & { thisWeek: number }
 > {
   const supabase = await createClient();
   const now = new Date();
@@ -475,13 +584,13 @@ export async function getBookingCounts(): Promise<
     count().eq("status", "cancelled"),
     count().in("status", ["pending", "expired"]),
     count().eq("status", "confirmed").gte("ends_at", now.toISOString()).lt("starts_at", weekOut),
-    count().eq("status", "confirmed").is("paid_at", null),
+    count().or(AWAITING_PAYMENT),
   ]);
   for (const r of results) if (r.error) throw toError(r.error);
-  const [requests, declined, upcoming, past, cancelled, unpaid, thisWeek, awaitingPayment] = results.map(
+  const [requests, declined, upcoming, past, cancelled, unpaid, thisWeek, awaiting] = results.map(
     (r) => r.count ?? 0,
   );
-  return { requests, declined, upcoming, past, cancelled, unpaid, thisWeek, awaitingPayment };
+  return { requests, awaiting, declined, upcoming, past, cancelled, unpaid, thisWeek };
 }
 
 /** How many requests are waiting, for the sidebar badge. */
@@ -495,7 +604,302 @@ export async function countBookingRequests() {
   return count ?? 0;
 }
 
-/** Approves a request: the time is theirs. The customer isn't emailed. */
+/**
+ * Why a time can't be used, naming what's in the way, or null if it's free.
+ * `exceptId` is the booking being moved, which can't be in its own way.
+ */
+async function describeClash(startsAt: Date, endsAt: Date, exceptId?: string): Promise<string | null> {
+  const supabase = await createClient();
+  let bookings = supabase
+    .from("bookings")
+    .select(COLUMNS)
+    .or(
+      `status.in.(requested,approved,confirmed),and(status.eq.pending,hold_expires_at.gt.${new Date().toISOString()})`,
+    )
+    // Cleanup counts on both sides, as it does for customers.
+    .lt("starts_at", heldUntil(endsAt).toISOString())
+    .gt("held_until", startsAt.toISOString())
+    .order("starts_at", { ascending: true });
+  if (exceptId) bookings = bookings.neq("id", exceptId);
+  const [taken, blocked] = await Promise.all([
+    bookings,
+    supabase
+      .from("blocked_times")
+      .select("reason")
+      .lt("starts_at", endsAt.toISOString())
+      .gt("ends_at", startsAt.toISOString()),
+  ]);
+  if (taken.error) throw toError(taken.error);
+  if (blocked.error) throw toError(blocked.error);
+
+  if (taken.data.length > 0) {
+    const list = (taken.data as Row[])
+      .map((b) => `${b.name} on ${formatShortDay(b.starts_at)}, ${formatBlock(b.starts_at, b.ends_at)}`)
+      .join("; ");
+    return `That's too close to another booking (${list}). Leave ${bookingConfig.cleanupHours} hours between bookings to clean up.`;
+  }
+  if (blocked.data.length > 0) {
+    const reason = (blocked.data as { reason: string | null }[])[0].reason;
+    return `You've blocked off that time${reason ? ` (${reason})` : ""}. Unblock it first, or pick another time.`;
+  }
+  return null;
+}
+
+const TIME_TAKEN = "Someone just took that time. Pick another one.";
+
+/**
+ * Adds a booking arranged outside the website, e.g. an elopement. It starts
+ * as a request, holding its time, so it's approved and invoiced like any
+ * other. Opening hours and notice don't apply; clashes do.
+ */
+export async function addBookingByHand(input: NewBooking): Promise<{ id: string } | { problem: string }> {
+  await requireAdmin();
+  await releaseUnpaidBookings();
+  const clash = await describeClash(input.startsAt, input.endsAt);
+  if (clash) return { problem: clash };
+
+  // The database checks again, in case someone books it in the meantime.
+  const { data: id, error } = await createServiceClient().rpc("create_booking", bookingArgs(input, "requested", null));
+  if (error) throw toError(error);
+  return id ? { id: id as string } : { problem: TIME_TAKEN };
+}
+
+/** Whether a booking can still be moved to another time. */
+export function canMove(booking: Booking) {
+  return ["requested", "approved", "confirmed"].includes(booking.status) && new Date(booking.endsAt) > new Date();
+}
+
+/**
+ * Moves a booking to another time, keeping its status and any payment. An
+ * unpaid invoice names the old time, so it's replaced with a new one. Returns
+ * whether it moved, whether the customer was emailed, and anything the admin
+ * should know.
+ */
+export async function moveBooking(
+  id: string,
+  startsAt: Date,
+  endsAt: Date,
+): Promise<{ moved: boolean; emailed?: boolean; problem: string | null }> {
+  await requireAdmin();
+  const booking = await getBooking(id);
+  if (!booking || !canMove(booking)) {
+    return { moved: false, problem: "This booking can't be moved any more. Reload the page to see why." };
+  }
+  if (
+    new Date(booking.startsAt).getTime() === startsAt.getTime() &&
+    new Date(booking.endsAt).getTime() === endsAt.getTime()
+  ) {
+    return { moved: false, problem: "That's the time it already has." };
+  }
+
+  await releaseUnpaidBookings(id);
+  const clash = await describeClash(startsAt, endsAt, id);
+  if (clash) return { moved: false, problem: clash };
+
+  // Admins can't change times in the database themselves, so the server does
+  // it for them, after the checks above.
+  const supabase = createServiceClient();
+  const { error: lapsedError } = await supabase
+    .from("bookings")
+    .update({ status: "expired" })
+    .eq("status", "pending")
+    .lte("hold_expires_at", new Date().toISOString());
+  if (lapsedError) throw toError(lapsedError);
+
+  const { data, error } = await supabase
+    .from("bookings")
+    .update({
+      starts_at: startsAt.toISOString(),
+      ends_at: endsAt.toISOString(),
+      held_until: heldUntil(endsAt).toISOString(),
+    })
+    .eq("id", id)
+    // Only if nobody has changed the booking in the meantime.
+    .eq("status", booking.status)
+    .eq("starts_at", booking.startsAt)
+    .select("id");
+  if (error?.code === EXCLUSION_VIOLATION) return { moved: false, problem: TIME_TAKEN };
+  if (error) throw toError(error);
+  if (!data.length) {
+    return { moved: false, problem: "This booking just changed, so it wasn't moved. Reload the page to see it." };
+  }
+
+  if (booking.status !== "approved" || booking.amountCents === null) return { moved: true, problem: null };
+  try {
+    const problem = await sendBookingInvoice(id, { amountCents: booking.amountCents, message: null, note: null });
+    return { moved: true, emailed: !problem, problem };
+  } catch (err) {
+    console.error("Moved a booking but couldn't replace its invoice", id, err);
+    return { moved: true, problem: "Its invoice may still show the old time, so send a new one below." };
+  }
+}
+
+/** Whether an invoice can be sent for a booking, the first or a new one. */
+export function canInvoice(booking: Booking) {
+  const open =
+    booking.status === "requested" ||
+    booking.status === "approved" ||
+    // Wasn't paid in time: a new invoice brings it back if the time is still free.
+    (booking.status === "expired" && booking.stripeInvoiceId !== null);
+  return open && new Date(booking.startsAt) > new Date();
+}
+
+export type InvoiceInput = {
+  amountCents: number;
+  /** Hours to pay, or undefined for the usual deadline. */
+  hours?: number;
+  message: string | null;
+  note: string | null;
+};
+
+/**
+ * Approves a request by emailing the customer an invoice, and holds the time
+ * until it's due. Also replaces an invoice already sent: the old one is
+ * cancelled. Returns what went wrong, or null.
+ */
+export async function sendBookingInvoice(id: string, input: InvoiceInput): Promise<string | null> {
+  await requireAdmin();
+  if (!invoicingReady()) return "Invoices aren't set up yet. See README → Invoices.";
+  const booking = await getBooking(id);
+  if (!booking || !canInvoice(booking)) return "This booking can't be invoiced any more. Reload the page to see why.";
+
+  if (booking.stripeInvoiceId && (await closeInvoice(booking.stripeInvoiceId)) === "paid") {
+    await confirmInvoicePayment(booking.stripeInvoiceId);
+    return "The customer has just paid the last invoice, so no new one was sent.";
+  }
+
+  const dueAt = paymentDeadline(booking.startsAt, input.hours);
+  const invoice = await createInvoice({ ...booking, ...input, bookingId: booking.id, dueAt });
+
+  // Only if nobody has changed the booking in the meantime.
+  const supabase = await createClient();
+  let update = supabase
+    .from("bookings")
+    .update({
+      status: "approved",
+      approved_at: booking.approvedAt ?? new Date().toISOString(),
+      amount_cents: input.amountCents,
+      stripe_invoice_id: invoice.id,
+      invoice_number: invoice.number,
+      invoice_url: invoice.url,
+      invoice_sent_at: null,
+      payment_due_at: dueAt.toISOString(),
+      ...(input.note && { admin_note: input.note }),
+    })
+    .eq("id", id)
+    .eq("status", booking.status);
+  update = booking.stripeInvoiceId
+    ? update.eq("stripe_invoice_id", booking.stripeInvoiceId)
+    : update.is("stripe_invoice_id", null);
+  const { data, error } = await update.select("id");
+  if (error || !data?.length) {
+    // Never emailed, so the customer doesn't know about it.
+    await closeInvoice(invoice.id);
+    if (error?.code === EXCLUSION_VIOLATION) return "Someone else has booked that time since, so no invoice was sent.";
+    if (error) throw toError(error);
+    return "Someone else just changed this booking, so no invoice was sent. Reload the page to see it.";
+  }
+
+  return emailBookingInvoice(id, booking.stripeInvoiceId ? "replaced" : "approved");
+}
+
+/** Emails the customer their unpaid invoice again. Returns what went wrong, or null. */
+export async function resendInvoice(id: string): Promise<string | null> {
+  return emailBookingInvoice(id, "reminder");
+}
+
+/**
+ * Emails the customer their current invoice and records that it was sent.
+ * Returns what went wrong, or null.
+ */
+async function emailBookingInvoice(id: string, kind: InvoiceEmailKind): Promise<string | null> {
+  await requireAdmin();
+  const booking = await getBooking(id);
+  if (booking?.status !== "approved" || !booking.stripeInvoiceId) return "There's no unpaid invoice to send.";
+  const { stripeInvoiceId, invoiceUrl, amountCents, paymentDueAt } = booking;
+
+  try {
+    if (emailMode() !== "off" && invoiceUrl && amountCents !== null && paymentDueAt) {
+      const { paid, message, pdf } = await getInvoiceForEmail(stripeInvoiceId);
+      if (paid) {
+        await confirmInvoicePayment(stripeInvoiceId);
+        return "The customer has just paid, so the invoice wasn't emailed.";
+      }
+      await sendEmail(
+        await invoiceEmail({
+          ...booking,
+          // If the first email never went out, this is the first they hear of it.
+          kind: kind === "reminder" && !booking.invoiceSentAt ? "approved" : kind,
+          amountCents,
+          paymentDueAt,
+          invoiceUrl,
+          message,
+          pdf,
+        }),
+      );
+    } else if (stripeTestMode()) {
+      return "The test invoice is ready, but nobody was emailed: email isn't set up yet. See README → Customer emails.";
+    } else {
+      await emailInvoiceFromStripe(stripeInvoiceId);
+    }
+  } catch (err) {
+    console.error("Couldn't email an invoice", stripeInvoiceId, err);
+    const why = err instanceof EmailError ? err.message : "Try sending it again.";
+    return `The invoice is ready, but it wasn't emailed. ${why} You can also send the customer its link.`;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("bookings")
+    .update({ invoice_sent_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "approved");
+  if (error) throw toError(error);
+  return null;
+}
+
+/**
+ * Checks an unpaid booking's invoice with Stripe, in case the webhook missed
+ * the payment, and returns the booking as it is now.
+ */
+export async function checkInvoice(booking: Booking): Promise<Booking> {
+  if (booking.status !== "approved" || !booking.stripeInvoiceId) return booking;
+  try {
+    // Not read again from the database: while rendering a page, Next.js would
+    // answer with the booking as it was before.
+    return (await confirmInvoicePayment(booking.stripeInvoiceId)) ?? booking;
+  } catch (err) {
+    console.error("Couldn't check an invoice with Stripe", booking.stripeInvoiceId, err);
+    return booking;
+  }
+}
+
+/**
+ * Checks every unpaid invoice with Stripe, so lists show payments the webhook
+ * missed. Call it before reading bookings. If Stripe can't be reached, the
+ * lists show what we last knew.
+ */
+export async function checkUnpaidInvoices() {
+  await requireAdmin();
+  if (!stripeConfigured()) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("stripe_invoice_id")
+    .eq("status", "approved")
+    .order("payment_due_at", { ascending: true })
+    .limit(50);
+  if (error) throw toError(error);
+
+  const results = await Promise.allSettled(
+    (data as { stripe_invoice_id: string }[]).map((row) => confirmInvoicePayment(row.stripe_invoice_id)),
+  );
+  for (const result of results) {
+    if (result.status === "rejected") console.error("Couldn't check an invoice with Stripe", result.reason);
+  }
+}
+
+/** Approves a request without an invoice: the time is theirs. The customer isn't emailed. */
 export async function approveBooking(id: string, note: string | null) {
   await requireAdmin();
   const supabase = await createClient();
@@ -527,11 +931,22 @@ export async function getBooking(id: string) {
   return data ? fromRow(data as Row) : null;
 }
 
-/** Cancels a confirmed booking, refunding the payment in full if asked. */
+/**
+ * Cancels an approved or confirmed booking. An unpaid invoice is cancelled
+ * too; a payment is refunded in full if asked.
+ */
 export async function cancelBooking(id: string, refund: boolean, note: string | null) {
   await requireAdmin();
   const booking = await getBooking(id);
-  if (!booking || booking.status !== "confirmed") return;
+  if (!booking || (booking.status !== "confirmed" && booking.status !== "approved")) return;
+
+  if (booking.status === "approved" && booking.stripeInvoiceId) {
+    if ((await closeInvoice(booking.stripeInvoiceId)) === "paid") {
+      // Paid just now: show that, and let the admin decide about a refund.
+      await confirmInvoicePayment(booking.stripeInvoiceId);
+      return;
+    }
+  }
 
   let refundedAt: string | null = null;
   if (refund && booking.stripePaymentIntentId) {
@@ -552,13 +967,24 @@ export async function cancelBooking(id: string, refund: boolean, note: string | 
       admin_note: note,
     })
     .eq("id", id)
-    .eq("status", "confirmed");
+    .eq("status", booking.status);
   if (error) throw toError(error);
 }
 
-/** Records a payment taken outside Stripe, or undoes that. */
+/**
+ * Records a payment taken outside Stripe, or undoes that. For an invoiced
+ * booking the invoice is marked as paid too, which can't be undone.
+ */
 export async function setBookingPaid(id: string, paid: boolean) {
   await requireAdmin();
+  const booking = await getBooking(id);
+  if (booking?.stripeInvoiceId) {
+    if (!paid || booking.status !== "approved") return;
+    await markInvoicePaidElsewhere(booking.stripeInvoiceId);
+    await confirmInvoicePayment(booking.stripeInvoiceId);
+    return;
+  }
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("bookings")
@@ -605,13 +1031,13 @@ export async function deleteBlockedTime(id: string) {
   if (error) throw toError(error);
 }
 
-/** Confirmed bookings and open requests that overlap a time range, for warning before blocking it. */
+/** Approved and confirmed bookings and open requests that overlap a time range, for warning before blocking it. */
 export async function activeBookingsBetween(startsAt: Date, endsAt: Date) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("bookings")
     .select(COLUMNS)
-    .in("status", ["confirmed", "requested"])
+    .in("status", ["confirmed", "approved", "requested"])
     .lt("starts_at", endsAt.toISOString())
     .gt("ends_at", startsAt.toISOString());
   if (error) throw toError(error);

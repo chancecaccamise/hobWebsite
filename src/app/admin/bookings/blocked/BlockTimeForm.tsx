@@ -3,12 +3,8 @@
 import { useActionState, useState } from "react";
 import { bookingConfig } from "@/config/booking";
 import { blockTime, type BlockState } from "../actions";
+import { HOURS } from "../hours";
 import styles from "../../admin.module.css";
-
-const HOURS = Array.from({ length: 25 }, (_, h) => ({
-  value: h,
-  label: h === 0 || h === 24 ? "Midnight" : h === 12 ? "Noon" : `${h % 12} ${h < 12 ? "AM" : "PM"}`,
-}));
 
 const initialState: BlockState = { status: "idle", message: "" };
 

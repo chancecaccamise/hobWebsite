@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { formatBlock, formatShortDay } from "@/lib/booking-time";
-import { getBookingCounts, listBookings } from "@/lib/bookings";
+import { checkUnpaidInvoices, getBookingCounts, listBookings } from "@/lib/bookings";
 import { getContactCounts, listContactSubmissions } from "@/lib/contact";
 import { getSubscriberCounts, listSubscribers } from "@/lib/subscribers";
 import { formatDateTime } from "./_components/format";
@@ -26,6 +26,7 @@ export default function DashboardPage() {
 }
 
 async function Overview() {
+  await checkUnpaidInvoices();
   const [bookingCounts, requests, nextBookings, subscriberCounts, contactCounts, recentSubscribers, recentMessages] =
     await Promise.all([
       getBookingCounts(),
@@ -41,7 +42,7 @@ async function Overview() {
     { label: "Requests to review", value: bookingCounts.requests, href: "/admin/bookings" },
     { label: "Upcoming bookings", value: bookingCounts.upcoming, href: "/admin/bookings?filter=upcoming" },
     { label: "Bookings in the next 7 days", value: bookingCounts.thisWeek, href: "/admin/bookings?filter=upcoming" },
-    { label: "Approved, not paid yet", value: bookingCounts.awaitingPayment, href: "/admin/bookings?filter=upcoming" },
+    { label: "Approved, not paid yet", value: bookingCounts.awaiting, href: "/admin/bookings?filter=awaiting" },
     { label: "Email signups", value: subscriberCounts.total, href: "/admin/email-list" },
     { label: "New signups this week", value: subscriberCounts.lastWeek, href: "/admin/email-list" },
     { label: "Unread messages", value: contactCounts.unread, href: "/admin/contact?status=unread" },

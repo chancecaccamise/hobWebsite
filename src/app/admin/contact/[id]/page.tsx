@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getContactSubmission } from "@/lib/contact";
 import { ConfirmButton } from "../../_components/ConfirmButton";
 import { formatDateTime } from "../../_components/format";
-import { ArrowLeftIcon, MailIcon, ReplyIcon, TrashIcon } from "../../_components/icons";
+import { ArrowLeftIcon, CalendarCheckIcon, MailIcon, ReplyIcon, TrashIcon } from "../../_components/icons";
 import { deleteSubmission, markUnreadAndReturn } from "../actions";
 import { MarkReadOnView } from "../MarkReadOnView";
 import styles from "../../admin.module.css";
@@ -47,6 +47,10 @@ async function Message({ params }: Pick<PageProps<"/admin/contact/[id]">, "param
             <ReplyIcon />
             Reply
           </a>
+          <Link href={`/admin/bookings/new?message=${submission.id}`} className={styles.outlineButton}>
+            <CalendarCheckIcon />
+            Make a booking
+          </Link>
           <form action={markUnreadAndReturn.bind(null, submission.id)}>
             <button type="submit" className={styles.outlineButton}>
               <MailIcon />

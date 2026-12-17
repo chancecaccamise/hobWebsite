@@ -17,6 +17,8 @@ export type ShootPackage = {
   includes: string[];
   /** The customer picks exactly one of these when booking. */
   addOns?: string[];
+  /** What the customer brings, for the approval email. A full sentence. */
+  bring?: string;
   /** Whole dollars, e.g. 450. */
   price: number | null;
   cta: string;
@@ -39,6 +41,7 @@ export const packages: ShootPackage[] = [
     description:
       "We give you the floor and access to three sets. You bring your photographer, style your shoot, and sing the praises of House of Butts.",
     includes: [],
+    bring: "You get the floor and access to three sets. Bring your photographer and your styling.",
     price: 500,
     cta: "Book The Crescent Moon",
     bookOnline: true,

@@ -5,7 +5,7 @@ import { bookingConfig } from "@/config/booking";
 // starts are ISO instants. Used on the server to work out availability and
 // check a chosen slot, and in the browser to label them.
 
-const { timeZone, blockHours, cleanupHours, openHour, closeHour, openDays, minNoticeHours, maxAdvanceDays } =
+const { timeZone, blockHours, payment, cleanupHours, openHour, closeHour, openDays, minNoticeHours, maxAdvanceDays } =
   bookingConfig;
 const HOUR = 60 * 60 * 1000;
 
@@ -169,6 +169,19 @@ export function checkStart(start: Date, now = new Date()): Date | null {
   return new Date(start.getTime() + blockHours * HOUR);
 }
 
+/**
+ * When an invoice sent now has to be paid: after `hours` if given, otherwise
+ * by the usual rule (bookingConfig.payment). Never later than the start.
+ */
+export function paymentDeadline(startsAt: string | Date, hours?: number, now = new Date()) {
+  const start = new Date(startsAt).getTime();
+  const usual = Math.max(
+    Math.min(now.getTime() + payment.hours * HOUR, start - payment.hoursBeforeStart * HOUR),
+    now.getTime() + payment.minHours * HOUR,
+  );
+  return new Date(Math.min(hours ? now.getTime() + hours * HOUR : usual, start));
+}
+
 // Labels, always in the house's time zone.
 
 const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" });
@@ -207,6 +220,11 @@ export function formatDay(iso: string | Date) {
 /** e.g. "Sat, Mar 6, 2027" */
 export function formatShortDay(iso: string | Date) {
   return shortDayFormat.format(new Date(iso));
+}
+
+/** e.g. "Sat, Mar 6, 2027, 3:15 PM EST" */
+export function formatDeadline(iso: string | Date) {
+  return `${formatShortDay(iso)}, ${formatTime(iso)} ${zoneName(iso)}`;
 }
 
 /** e.g. "EST" or "EDT", for the date given. */

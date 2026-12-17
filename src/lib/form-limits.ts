@@ -51,7 +51,7 @@ export async function hasTooManyBookings(email: string): Promise<boolean> {
     .select("id", { count: "exact", head: true })
     .eq("email", email)
     .gt("ends_at", new Date().toISOString())
-    .or(`status.eq.requested,and(status.eq.pending,hold_expires_at.gt.${new Date().toISOString()})`);
+    .or(`status.in.(requested,approved),and(status.eq.pending,hold_expires_at.gt.${new Date().toISOString()})`);
   if (error) {
     console.error("Couldn't count open bookings", error.message);
     return false;
