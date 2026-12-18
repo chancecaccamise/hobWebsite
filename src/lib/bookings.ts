@@ -15,7 +15,7 @@ import {
   zonedTime,
   type BusyRange,
 } from "@/lib/booking-time";
-import { invoiceEmail, type InvoiceEmailKind } from "@/lib/booking-emails";
+import { confirmationEmail, invoiceEmail, type InvoiceEmailKind } from "@/lib/booking-emails";
 import { EmailError, emailMode, sendEmail } from "@/lib/email";
 import { sendContactToFormspree } from "@/lib/formspree";
 import {
@@ -409,7 +409,7 @@ export async function confirmCheckoutSession(sessionId: string): Promise<Booking
 
   const confirmed = await load();
   // Only the call that actually flipped the status sends the notification.
-  if (confirmed && (updated as unknown[] | null)?.length) await notifyNewBooking(confirmed);
+  if (confirmed && (updated as unknown[] | null)?.length) return announcePaidBooking(confirmed);
   return confirmed;
 }
 
@@ -461,6 +461,57 @@ async function notifyNewBooking(booking: Booking) {
   }
 }
 
+/** Left on a booking when its confirmation couldn't be emailed, so an admin sees it. */
+const NOT_EMAILED = "The payment confirmation wasn't emailed to the customer. Send it again from this page.";
+
+/** Whether a booking is one to email a confirmation for: paid and still ahead. */
+export function canEmailConfirmation(booking: Booking) {
+  return booking.status === "confirmed" && booking.paidAt !== null && new Date(booking.endsAt) > new Date();
+}
+
+/** Emails the customer that they're booked. Returns what went wrong, or null. */
+async function emailConfirmation(booking: Booking): Promise<string | null> {
+  try {
+    await sendEmail(await confirmationEmail(booking));
+    return null;
+  } catch (err) {
+    console.error("Couldn't email a booking confirmation", booking.id, err);
+    return `The confirmation wasn't emailed. ${err instanceof EmailError ? err.message : "Try sending it again."}`;
+  }
+}
+
+/**
+ * Tells the owner and the customer that a booking is paid, and returns it. The
+ * payment counts whether or not the emails go out.
+ */
+async function announcePaidBooking(booking: Booking): Promise<Booking> {
+  const emailing = emailMode() !== "off" && canEmailConfirmation(booking);
+  const [problem] = await Promise.all([emailing ? emailConfirmation(booking) : null, notifyNewBooking(booking)]);
+  if (!problem) return booking;
+
+  const adminNote = [booking.adminNote, NOT_EMAILED].filter(Boolean).join("\n");
+  // Too long a note to add to? Then it's only in the logs.
+  if (adminNote.length > 2000) return booking;
+  const { error } = await createServiceClient().from("bookings").update({ admin_note: adminNote }).eq("id", booking.id);
+  if (error) console.error("Couldn't note a missing confirmation", booking.id, error.message);
+  return error ? booking : { ...booking, adminNote };
+}
+
+/** Emails a paid customer their confirmation again. Returns what went wrong, or null. */
+export async function resendConfirmation(id: string): Promise<string | null> {
+  await requireAdmin();
+  const booking = await getBooking(id);
+  if (!booking || !canEmailConfirmation(booking)) return "Only paid bookings that are still ahead get a confirmation.";
+  const problem = await emailConfirmation(booking);
+  if (problem || !booking.adminNote?.includes(NOT_EMAILED)) return problem;
+
+  const adminNote = booking.adminNote.replace(NOT_EMAILED, "").trim() || null;
+  const supabase = await createClient();
+  const { error } = await supabase.from("bookings").update({ admin_note: adminNote }).eq("id", id);
+  if (error) console.error("Couldn't clear a note", id, error.message);
+  return null;
+}
+
 // Invoices
 
 /**
@@ -488,9 +539,7 @@ export async function confirmInvoicePayment(invoiceId: string): Promise<Booking 
   if (error) throw toError(error);
   if (!data) return null;
   // Only the call that actually flipped the status sends the notification.
-  const confirmed = fromRow(data as Row);
-  await notifyNewBooking(confirmed);
-  return confirmed;
+  return announcePaidBooking(fromRow(data as Row));
 }
 
 /**

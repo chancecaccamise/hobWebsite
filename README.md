@@ -226,9 +226,9 @@ If Stripe isn't set up, approving works as before: it confirms the booking strai
 
 ### Customer emails
 
-Approving a booking emails the customer their invoice: a Pay button, the PDF, the deadline, what happens next and the house rules. **Send new invoice** emails the new one, and **Email it again** sends a reminder. The website sends these through [Resend](https://resend.com), not Stripe. The wording is in [`src/lib/booking-emails.ts`](src/lib/booking-emails.ts) and the pictures in [`src/assets/email/`](src/assets/email/). The other emails still to build are in [`CUSTOMER-EMAILS.md`](CUSTOMER-EMAILS.md).
+Approving a booking emails the customer their invoice: a Pay button, the PDF, the deadline, what happens next and the house rules. **Send new invoice** emails the new one, and **Email it again** sends a reminder. Once they pay, they're emailed a thank you with how to get ready; **Email the confirmation** on a paid booking sends it again. The website sends these through [Resend](https://resend.com), not Stripe. The wording is in [`src/lib/booking-emails.ts`](src/lib/booking-emails.ts) and the pictures in [`src/assets/email/`](src/assets/email/). The other emails still to build are in [`CUSTOMER-EMAILS.md`](CUSTOMER-EMAILS.md).
 
-The booking page only says an invoice was emailed once Resend has accepted it.
+The booking page only says an invoice was emailed once Resend has accepted it. If a confirmation can't be sent, the booking gets a note saying so.
 
 **To test:** set `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_TEST_TO` in `.env.local`. `EMAIL_TEST_TO` lists your own inboxes, separated by commas; with a Stripe test key, emails only go to those. (The address on your Resend account also works, from Resend's test sender.) Use one of them on a test booking, and pay with the test card below.
 

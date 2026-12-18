@@ -14,6 +14,7 @@ import {
   declineBooking,
   deleteBlockedTime,
   moveBooking,
+  resendConfirmation,
   resendInvoice,
   sendBookingInvoice,
   setBookingPaid,
@@ -154,6 +155,12 @@ export async function emailInvoiceAgain(id: string): Promise<InvoiceState> {
   const problem = await resendInvoice(id);
   refresh();
   return problem ? { status: "error", message: problem } : { status: "success", message: "Invoice emailed." };
+}
+
+export async function emailConfirmationAgain(id: string): Promise<InvoiceState> {
+  const problem = await resendConfirmation(id);
+  refresh();
+  return problem ? { status: "error", message: problem } : { status: "success", message: "Confirmation emailed." };
 }
 
 export async function decline(id: string, formData: FormData) {

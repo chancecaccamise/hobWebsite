@@ -12,14 +12,14 @@ import {
   zonedParts,
   zoneName,
 } from "@/lib/booking-time";
-import { canInvoice, canMove, checkInvoice, formatAmount, getBooking, type Booking } from "@/lib/bookings";
+import { canEmailConfirmation, canInvoice, canMove, checkInvoice, formatAmount, getBooking, type Booking } from "@/lib/bookings";
 import { emailMode } from "@/lib/email";
 import { invoicingReady, stripeTestMode, webhookConfigured } from "@/lib/stripe";
 import { ConfirmButton } from "../../_components/ConfirmButton";
 import { formatDateTime } from "../../_components/format";
 import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon, ReplyIcon } from "../../_components/icons";
-import { approve, cancel, decline, markPaid } from "../actions";
-import { EmailInvoiceButton } from "../EmailInvoiceButton";
+import { approve, cancel, decline, emailConfirmationAgain, emailInvoiceAgain, markPaid } from "../actions";
+import { EmailButton } from "../EmailButton";
 import { InvoiceForm } from "../InvoiceForm";
 import { MoveForm } from "../MoveForm";
 import { RefreshOnReturn } from "../RefreshOnReturn";
@@ -149,7 +149,7 @@ async function BookingDetail({ params }: Pick<PageProps<"/admin/bookings/[id]">,
                 {booking.status === "approved" ? (
                   <ConfirmButton
                     className={styles.outlineButton}
-                    confirmMessage={`Did ${booking.name} pay ${amount} another way, like cash? This closes the invoice and can't be undone.`}
+                    confirmMessage={`Did ${booking.name} pay ${amount} another way, like cash? This closes the invoice and can't be undone.${emailMode() === "off" ? "" : " They'll be emailed a confirmation."}`}
                   >
                     <CheckIcon />
                     Mark as paid
@@ -329,7 +329,21 @@ async function BookingDetail({ params }: Pick<PageProps<"/admin/bookings/[id]">,
             Once it&apos;s paid, the booking moves to Upcoming.
           </p>
           <SetupNotice />
-          <EmailInvoiceButton bookingId={booking.id} sent={booking.invoiceSentAt !== null} />
+          <EmailButton
+            action={emailInvoiceAgain.bind(null, booking.id)}
+            label={booking.invoiceSentAt ? "Email it again" : "Email the invoice"}
+          />
+        </section>
+      )}
+
+      {canEmailConfirmation(booking) && emailMode() !== "off" && (
+        <section className={`${styles.card} ${styles.formCard}`}>
+          <h2 className={styles.formCardTitle}>Booking confirmation</h2>
+          <p className={styles.secondaryText}>
+            Customers are emailed a thank you with their booking and how to get ready as soon as they pay. Send it
+            again if they&apos;ve lost it or you&apos;ve moved their booking.
+          </p>
+          <EmailButton action={emailConfirmationAgain.bind(null, booking.id)} label="Email the confirmation" />
         </section>
       )}
 

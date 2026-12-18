@@ -1,6 +1,6 @@
 # Customer emails: plan
 
-**Status (December 16, 2026): the approval email is built, in test mode.** The domain `houseofbutts.com` is verified in Resend. Emails still only reach the address on our Resend account until the settings for going live are in place. How it works and how to go live: [README → Customer emails](README.md#customer-emails). The design to show Kiki: [computer](mockups/approval-email-computer.png), [phone](mockups/approval-email-phone.png).
+**Status (December 16, 2026): the approval and payment confirmation emails are built, in test mode.** The domain `houseofbutts.com` is verified in Resend. Emails still only reach the address on our Resend account until the settings for going live are in place. How it works and how to go live: [README → Customer emails](README.md#customer-emails). The designs to show Kiki: approval ([computer](mockups/approval-email-computer.png), [phone](mockups/approval-email-phone.png)) and confirmation ([computer](mockups/confirmation-email-computer.png), [phone](mockups/confirmation-email-phone.png)).
 
 ## The goal
 
@@ -19,7 +19,7 @@ Send every customer email from the website through [Resend](https://resend.com).
 | They send a request | "We got it", with their date and package |
 | We approve it (**built**) | Invoice with a Pay button, the PDF, the deadline and the house rules |
 | Payment is due soon | A reminder |
-| They pay | Confirmation, house rules and what happens next |
+| They pay (**built**) | Thank you, what happens next and how to get ready |
 | They don't pay in time | A note that the time was released |
 | We decline or cancel | A short, polite notice |
 | Once we have the documents | Contract and waiver, added to the approval email |
@@ -32,6 +32,12 @@ The dashboard should show whether each email was sent, as it does for the approv
 - [ ] The address they come from (suggested: `bookings@houseofbutts.com`)
 - [ ] The inbox that replies go to, which someone has to check
 - [x] The contracts and waivers (arrived December 16, 2026; how to send and sign them isn't decided)
+
+The confirmation email makes three promises to check with her:
+
+- [ ] We send the address and arrival details before the day. Nothing does this yet, so someone has to.
+- [ ] Their time includes setting up and packing up (from the rental agreement).
+- [ ] The "Getting ready" rules, which come from the rental agreement and guest waiver.
 
 ## Once she approves
 
